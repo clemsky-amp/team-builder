@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Builder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap">
+<style>
+:root,[data-theme=neon]{--ink:#eef0ff;--muted:#9aa0c8;--card:#15122ecc;--line:#3a3570;--accent:#38e8ff;--eyebrow:#38e8ff;--h1a:#ffffff;--field:#0d0b22;--hover:#1c1842;--dlg:#100e28;--btn1:#4ff0ff;--btn2:#7a5cff;--btntxt:#05051a;--bgA:#0d0b24;--bgB:#04040c;--glow1:#7a5cff55;--glow2:#38e8ff40;--p1:#12485a;--p2:#0e3d4d;--lines:#8ff3ffcc;--lf:drop-shadow(0 0 2px #38e8ff);--dash:#ffffff55;--xA:#15112f;--xB:#05050f;--shadow:#000c;color-scheme:dark}
+[data-theme=classic]{--ink:#eaf3ea;--muted:#9bb0a2;--card:#101d16d9;--line:#2a4634;--accent:#f2c230;--eyebrow:#7ee07a;--h1a:#ffffff;--field:#0b1610;--hover:#14271d;--dlg:#0f1c15;--btn1:#f6d04d;--btn2:#e9b414;--btntxt:#2b2100;--bgA:#0c1912;--bgB:#050d08;--glow1:#3c6a4c55;--glow2:#4a7a5c55;--p1:#2f8a4a;--p2:#287a40;--lines:#ffffffcc;--lf:none;--dash:#ffffff55;--xA:#13291d;--xB:#050d08;--shadow:#000b;color-scheme:dark}
+[data-theme=light]{--ink:#1d2a20;--muted:#5f6d62;--card:#ffffffd9;--line:#d9ceb8;--accent:#e49a00;--eyebrow:#1f7a42;--h1a:#1d2a20;--field:#ffffff;--hover:#f1ead9;--dlg:#fffaf0;--btn1:#3aa862;--btn2:#1f7a42;--btntxt:#ffffff;--bgA:#f6f1e7;--bgB:#e8dfcc;--glow1:#ffffff;--glow2:#f3d9a066;--p1:#3fa35f;--p2:#379356;--lines:#ffffffee;--lf:none;--dash:#00000040;--xA:#233a2b;--xB:#111c15;--shadow:#3b2f1a33;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.35 "Barlow Condensed","Arial Narrow","Trebuchet MS",sans-serif;
+background:radial-gradient(700px 360px at 12% -4%,var(--glow1),transparent 65%),radial-gradient(700px 360px at 88% -4%,var(--glow2),transparent 65%),linear-gradient(var(--bgA),var(--bgB)) fixed}
+header{max-width:1040px;margin:auto;padding:26px 16px 6px}
+.eyebrow{color:var(--eyebrow);letter-spacing:.25em;text-transform:uppercase;font-size:.8rem}
+h1{margin:2px 0 0;font-size:3rem;line-height:1;text-transform:uppercase;letter-spacing:.02em;background:linear-gradient(90deg,var(--h1a),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:6px 0 0;color:var(--muted)}
+main{max-width:1040px;margin:auto;padding:12px 16px 40px;display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select,input,button{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+button{cursor:pointer;font-weight:700;letter-spacing:.04em;text-transform:uppercase;transition:transform .12s,background .12s,box-shadow .12s}
+button:hover{transform:translateY(-1px);background:var(--hover)}
+button.main{background:linear-gradient(135deg,var(--btn1),var(--btn2));border-color:transparent;color:var(--btntxt);box-shadow:0 4px 16px color-mix(in srgb,var(--btn2) 45%,transparent)}
+button.main:hover{filter:brightness(1.12)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pitch{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(0deg,var(--p1) 0 12.5%,var(--p2) 12.5% 25%);border:2px solid color-mix(in srgb,var(--lines) 35%,transparent);box-shadow:0 24px 60px var(--shadow),0 0 90px color-mix(in srgb,var(--p1) 45%,transparent)}
+.pitch::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 50%,#00000066 100%),linear-gradient(#ffffff18,transparent 30%)}
+.lines{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--lines);stroke-width:1.4;filter:var(--lf)}
+.slot{position:absolute;transform:translate(-50%,-50%);width:66px;text-align:center;z-index:2;background:none;border:0;padding:0;color:#fff;text-transform:none;letter-spacing:0}
+.slot:hover,.bslot:hover{background:none;transform:translate(-50%,-50%) scale(1.08)}
+.bslot:hover{transform:scale(1.08)}
+.dot{position:relative;display:grid;place-items:center;width:46px;height:46px;margin:auto;border-radius:50%;border:3px dashed #ffffffaa;font-size:.8rem;background:#0004;color:#fff;transition:box-shadow .15s}
+.filled .dot{border:3px solid #fff;background:radial-gradient(circle at 30% 25%,#ffffff66,transparent 45%),var(--c,#555);font-weight:700;font-size:1rem;box-shadow:0 5px 14px #000a,0 0 16px var(--c)}
+.dot img,.av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.nm{display:inline-block;max-width:74px;font-size:.78rem;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#000a;color:#fff;padding:0 7px;border-radius:9px;line-height:1.4}
+.nm:empty{display:none}
+.target .dot{box-shadow:0 0 0 4px var(--accent),0 0 18px var(--accent)}
+.cap{position:absolute;top:-7px;right:-7px;width:19px;height:19px;border-radius:50%;background:var(--accent);color:#111;font-size:.7rem;font-weight:700;display:grid;place-items:center;border:1px solid #111}
+.bench{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.bslot{background:none;border:0;padding:0;width:66px;text-align:center;color:var(--ink);text-transform:none;letter-spacing:0}
+.bslot .dot{border-color:var(--dash);color:var(--ink);background:none}
+.bslot.filled .dot{color:#fff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;backdrop-filter:blur(8px);box-shadow:0 12px 40px var(--shadow)}
+.panel h2,dialog h2{margin:0 0 8px;font-size:1.4rem;text-transform:uppercase;letter-spacing:.04em}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:420px;overflow:auto}
+li{display:flex;gap:4px}
+li button.p{flex:1;display:flex;align-items:center;gap:8px;text-align:left;font-weight:500;text-transform:none;letter-spacing:0;font-size:1rem}
+li button.p.sel{outline:3px solid var(--accent)}
+li button.p.used{opacity:.5}
+.av{width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:.75rem;font-weight:700;flex:none;border:2px solid #fff6}
+.pos{margin-left:auto;font-size:.85rem;color:var(--muted)}
+li button.sm{padding:4px 10px;font-size:.85rem}
+.hint{font-size:.95rem;color:var(--muted);margin:0 0 8px}
+#out{white-space:pre-wrap;font-size:.95rem;margin-top:10px;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--dlg);color:var(--ink);padding:18px;width:min(440px,92vw);box-shadow:0 30px 80px #000}
+dialog::backdrop{background:#000b}
+.field{display:grid;gap:4px;margin-bottom:10px;color:var(--muted)}
+.row{display:flex;gap:8px}.row .field{flex:1}
+.prev{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:1.6rem;border:3px solid #fff6;overflow:hidden;flex:none}
+.prev img{width:100%;height:100%;object-fit:cover}
+.sws{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:32px;height:32px;border-radius:50%;padding:0;border:3px solid transparent}
+.sw.on{border-color:var(--ink)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+#pkList,#svList{max-height:40vh;margin:8px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:8px 0;max-height:36vh;overflow:auto;padding:3px}
+.tile{padding:0;overflow:hidden;text-transform:none;letter-spacing:0;font-size:.95rem;text-align:left;display:block;font-weight:600}
+.tile i{display:block;height:34px}.tile span{display:block;padding:4px 8px}
+.tile.on{outline:3px solid var(--accent)}
+.pick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+input[type=color]{width:100%;height:40px;padding:2px;cursor:pointer}
+.ovr{position:absolute;bottom:-7px;left:-10px;min-width:22px;padding:0 4px;border-radius:9px;font-size:.72rem;font-weight:700;line-height:1.35;color:#fff;border:1px solid #fff9;text-align:center}
+.stars{display:block;font-size:.72rem;color:var(--accent);text-shadow:0 1px 2px #000;line-height:1;margin-top:2px;letter-spacing:1px}
+.free .slot{touch-action:none;cursor:grab}.free .slot:active{cursor:grabbing}
+.chk{display:flex;align-items:center;gap:6px;color:var(--muted)}.chk input{width:auto}
+#teamstat{margin:0 0 8px;color:var(--ink)}
+[hidden]{display:none!important}
+.nb{position:absolute;bottom:-7px;right:-10px;min-width:22px;padding:0 4px;border-radius:9px;font-size:.72rem;font-weight:700;line-height:1.35;color:#fff;background:#111;border:1px solid #fff9;text-align:center}
+.av,.prev,.sw{background:linear-gradient(var(--c),var(--c)),repeating-conic-gradient(#8887 0 25%,#fff3 0 50%) 0 0/8px 8px}
+.sw{border:3px solid #fff3}.sw.on{border-color:var(--ink)}
+.hs{font-style:normal;background:linear-gradient(90deg,var(--accent) 50%,color-mix(in srgb,var(--accent) 30%,transparent) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.es{opacity:.3}
+header{position:relative}
+#lang{position:absolute;top:18px;right:16px;max-width:46vw}
+.dot{width:calc(46px*var(--ps,1));height:calc(46px*var(--ps,1));font-size:calc(.8rem*var(--ps,1))}
+.filled .dot{font-size:calc(1rem*var(--ps,1))}
+.slot,.bslot{width:calc(66px*var(--ps,1))}
+.nm{max-width:calc(74px*var(--ps,1))}
+.logobtn{width:46px;height:46px;padding:4px;display:grid;place-items:center;border-radius:12px;font-size:1.3rem}
+.logobtn img{width:100%;height:100%;object-fit:contain}
+.tile i img{height:40px;width:auto;display:block;margin:3px auto}
+.lgprev{width:96px;height:96px;border-radius:14px;background:#0003!important;border:2px solid var(--line)}
+.st{position:relative;display:inline-block;letter-spacing:0;margin-right:1px}
+.st .sf{position:absolute;left:0;top:0;width:50%;overflow:hidden;white-space:nowrap}
+.step{padding:2px 11px;font-size:1.15rem;line-height:1.2;min-width:34px}
+.steprow{display:flex;gap:8px;align-items:center}
+input[type=range]{padding:0;border:0;background:transparent;height:26px;min-width:0;box-shadow:none;accent-color:var(--accent)}
+.sortbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.sortbar select{flex:1;min-width:0}
+.grp{display:block;color:var(--accent);font-weight:700;margin-top:6px;text-transform:uppercase;letter-spacing:.06em;font-size:.85rem}
+main{gap:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;backdrop-filter:blur(8px)}
+.idrow{display:flex;gap:10px;align-items:center}
+.idrow #tname{flex:1;min-width:0;font-size:1.2rem;font-weight:700}
+.idrow #formation{min-width:96px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1 1 auto}
+.opts summary{cursor:pointer;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.9rem;color:var(--muted);list-style:none;user-select:none}
+.opts summary::-webkit-details-marker{display:none}
+.opts summary::before{content:"▸ "}.opts[open] summary::before{content:"▾ "}
+.optgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px;margin-top:12px;align-items:center}
+.opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted)}
+.opt select{flex:1;min-width:0}
+.stepper{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted)}
+.stepper input[type=range]{width:120px}
+.panel.plist{padding:20px}
+.phead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.phead h2{margin:0}
+.count{color:var(--muted);font-size:1.05rem}
+.panel .wide{width:100%;margin-bottom:16px}
+.tools{display:grid;gap:10px;margin-bottom:16px}
+.tr{display:flex;gap:10px}
+.tr select{flex:1;min-width:0}
+button.tg.on{background:var(--accent);color:#111;border-color:transparent}
+.plist .hint{margin:0 0 14px;line-height:1.45}
+#roster{gap:8px;max-height:min(62vh,600px);padding-right:4px}
+#roster li button.p{padding:10px 12px}
+.grp{margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+#roster li.grp:first-child{margin-top:0;padding-top:0;border-top:0}
+select,input:not([type=range]):not([type=checkbox]):not([type=color]),button{min-height:40px}
+.step{min-height:36px}
+/* ---- mise en page stable : indépendante de la langue ---- */
+button,select{white-space:nowrap}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#openSaves{grid-column:1/-1}
+.actions button,.tr>button{text-transform:none;letter-spacing:.01em}
+.actions button,.tr button,.acts button{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.idrow #formation{flex:0 0 112px;min-width:0}
+.optgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rm free" "ps ps"}
+.opt:nth-child(1){grid-area:rm}.opt:nth-child(2){grid-area:ps}.opt:nth-child(3){grid-area:free}
+.opt{min-width:0;flex-wrap:nowrap}
+.opt select{width:100%}
+.opt .chk{flex:1;min-width:0}
+.opt .chk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt #posReset{flex:none}
+.stepper{display:grid!important;grid-template-columns:minmax(0,11.5em) 36px minmax(0,1fr) 36px 3.4em 36px;gap:8px;width:100%}
+.stepper>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stepper input[type=range]{width:100%!important}
+.stepper .step{padding:0;min-width:0}
+.stepper b{text-align:right}
+.tools{grid-template-columns:minmax(0,1fr)}
+.tr{min-width:0}
+.tr>button{flex:0 0 126px;padding-left:8px;padding-right:8px}
+.tr select{flex:1 1 0;width:0;font-size:.95rem;padding-left:10px;padding-right:34px}
+.plist .hint{height:calc(3*1.45em);overflow:hidden;font-size:.92rem}
+.pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li button.p .pos{flex:none;white-space:nowrap;margin-left:8px}
+#teamstat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.5em}
+header .eyebrow{max-width:calc(100% - 180px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
+#lang{width:150px}
+.field>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field,.row .field{min-width:0}
+.field select,.field input:not([type=range]):not([type=color]){width:100%;min-width:0}
+button.sw{min-height:0;padding:0;flex:none}
+@media(max-width:819px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){header p,header .eyebrow{display:none}.stepper{grid-template-columns:36px minmax(0,1fr) 36px 3.4em 36px}.stepper>span{grid-column:1/-1}}
+@media(max-width:560px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}.optgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"rm" "free" "ps"}.idrow #formation{flex-basis:96px}}
+.lbl2{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg2{min-width:0}
+#card{padding:0;width:min(420px,92vw)}
+.fc{padding:18px}
+.fc-top{display:grid;grid-template-columns:84px minmax(0,1fr) 72px;gap:14px;align-items:center}
+.fc-av{width:84px;height:84px;border-radius:50%;border:3px solid #fff8;display:grid;place-items:center;font-size:1.8rem;font-weight:700;color:#fff;overflow:hidden;box-shadow:0 0 22px var(--c);background:linear-gradient(var(--c),var(--c)),repeating-conic-gradient(#8887 0 25%,#fff3 0 50%) 0 0/8px 8px}
+.fc-av img{width:100%;height:100%;object-fit:cover}
+.fc-name{font-size:1.6rem;font-weight:700;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-sub{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:1.4em;margin-top:4px}
+.fc-ovr{text-align:center}.fc-ovr b{display:block;font-size:2.4rem;line-height:1}.fc-ovr small{color:var(--muted);letter-spacing:.12em}
+.fc-rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;margin:16px 0;min-height:44px}
+.gauge{height:10px;border-radius:6px;background:#ffffff1f;overflow:hidden}.gauge i{display:block;height:100%;border-radius:6px}
+.stars.lg{font-size:1.15rem;margin:0}
+.fc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;margin:0 0 14px}
+.fc-grid>div{border-top:1px solid var(--line);padding-top:6px;min-width:0}
+.fc-grid dt{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-grid dd{margin:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:1.4em}
+#fcNotes{width:100%;resize:none;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+.fc .acts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+.fc .acts button{overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:.01em}
+#fcEdit,#fcCap,#fcPlace{grid-column:span 2}
+#fcRemove,#fcClose{grid-column:span 3}
+#fcClose.full{grid-column:1/-1}
+.fc button.on{background:var(--accent);color:#111;border-color:transparent}
+.step{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.step.pm{position:relative;font-size:0;padding:0}
+.step.pm::before,.step.pm::after{content:"";position:absolute;left:50%;top:50%;background:currentColor;border-radius:2px;transform:translate(-50%,-50%)}
+.step.pm::before{width:14px;height:2.5px}
+.step.pm.plus::after{width:2.5px;height:14px}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background-color:var(--field);
+ background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+ background-position:calc(100% - 19px) 50%,calc(100% - 13px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+#logoDlg{max-height:92vh;overflow:auto}
+.tiles.mini{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));max-height:none;overflow:visible;gap:6px;margin:6px 0 0}
+.tile.sq{padding:4px;min-height:0}
+.tile.sq img{display:block;width:100%;height:46px;object-fit:contain}
+.seg{display:flex;gap:6px;margin:6px 0 10px}.seg button{flex:1;text-transform:none;letter-spacing:.01em}
+.seg button.on{background:var(--accent);color:#111;border-color:transparent}
+#lgSw1,#lgSw2{margin-top:6px}
+.mini-logo{width:26px;height:26px;object-fit:contain;flex:none}
+.mini-logo.ph{border-radius:50%;border:1px dashed var(--line)}
+button.sw:hover{background:linear-gradient(var(--c),var(--c)),repeating-conic-gradient(#8887 0 25%,#fff3 0 50%) 0 0/8px 8px;transform:scale(1.12)}
+dialog .acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+dialog .acts button{overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap}
+#saves .acts{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fc .acts{grid-auto-flow:row}
+#svSave{flex:0 0 140px}#catAdd{flex:0 0 120px}
+#svName,#catNew{flex:1 1 0;min-width:0}
+dialog .row>div:not(.prev){flex:1 1 0;min-width:0}
+#svSave,#catAdd,#edPhoto,#edNoPhoto,#lgImport,#lgRemove{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#svSave{flex:0 0 160px;text-transform:none}#catAdd{flex:0 0 140px;text-transform:none}
+#catDlg .hint{height:calc(4*1.45em);overflow:hidden}
+</style>
+</head>
+<body>
+<header>
+<select id="lang" aria-label="Language"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="ru">Русский</option><option value="el">Ελληνικά</option><option value="ja">日本語</option></select>
+  <div class="eyebrow" data-i="eyebrow">Tactique · Compos · Équipes</div>
+  <h1>Team Builder</h1>
+  <p data-i="sub">Crée tes joueurs, monte ta compo, sauvegarde tes équipes.</p>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <div class="idrow"><button id="logoBtn" class="logobtn" type="button"></button><input id="tname" data-ip="team" placeholder="Nom de l'équipe" maxlength="30" aria-label="Nom de l'équipe"><select id="formation" aria-label="Formation"></select></div>
+      <div class="actions"><button id="openSaves" class="main" data-i="saves">Mes compos</button><button id="openLook" data-i="look">Apparence</button><button id="copy" data-i="copy">Copier</button><button id="png" data-i="img">Image</button><button id="clear" data-i="clear">Vider</button></div>
+    </div>
+    <details class="opts card" open>
+      <summary data-i="display">Affichage</summary>
+      <div class="optgrid">
+        <div class="opt"><select id="rmode" aria-label="Affichage du niveau"><option value="ovr" data-i="rm_ovr">Niveau : OVR (1-99)</option><option value="stars" data-i="rm_stars">Niveau : étoiles</option><option value="off" data-i="rm_off">Niveau : masqué</option></select></div>
+        <div class="opt"><div class="stepper"><span data-i="psize">Taille des joueurs</span><button type="button" class="step pm minus" id="psM" aria-label="-">−</button><input type="range" id="psize" min="50" max="150" step="5" style="width:110px"><button type="button" class="step pm plus" id="psP" aria-label="+">+</button><b id="psV" style="min-width:3.2em;color:var(--ink)">100%</b><button type="button" class="step" id="psReset" aria-label="Reset"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v5h5"/></svg></button></div></div>
+        <div class="opt"><label class="chk"><input type="checkbox" id="free"><span data-i="free"> Déplacer librement</span></label><button id="posReset" hidden data-i="posr">↺ Positions</button></div>
+      </div>
+    </details>
+    <div class="hint" id="teamstat"></div>
+    <div class="pitch" id="pitch">
+      <svg class="lines" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="12" y="12" width="276" height="376"/><line x1="12" y1="200" x2="288" y2="200"/>
+        <circle cx="150" cy="200" r="34"/><circle cx="150" cy="200" r="1.5" fill="#ffffffcc"/>
+        <rect x="70" y="12" width="160" height="56"/><rect x="105" y="12" width="90" height="20"/>
+        <rect x="70" y="332" width="160" height="56"/><rect x="105" y="368" width="90" height="20"/>
+        <path d="M118 68 A34 34 0 0 0 182 68"/><path d="M118 332 A34 34 0 0 1 182 332"/>
+      </svg>
+    </div>
+    <div class="bench" id="bench"></div>
+    <div class="bench" id="reserve"></div>
+    <div id="out" aria-live="polite"></div>
+  </section>
+  <aside class="panel plist">
+    <div class="phead"><h2 data-i="myp">Mes joueurs</h2><span class="count" id="pcount"></span></div>
+    <button id="newP" class="main wide" data-i="newp">+ Créer un joueur</button>
+    <div class="tools">
+      <div class="tg2"><span class="lbl2" data-i="tl_sort">Trier par</span><div class="tr"><select id="sortBy" aria-label="Sort"><option value="added" data-i="so_added">ordre d'ajout</option><option value="name" data-i="so_name">A → Z</option><option value="num" data-i="so_num">numéro</option><option value="ovr" data-i="so_ovr">meilleur niveau</option><option value="pos" data-i="so_pos">poste</option><option value="cat" data-i="so_cat">catégorie</option></select><button type="button" class="tg" id="sortDir"></button></div></div>
+      <div class="tg2"><span class="lbl2" data-i="ed_cat">Catégorie</span><div class="tr"><select id="catF" aria-label="Category"></select><button type="button" id="catMgr" data-i="cat_mgr">Gérer</button></div></div>
+    </div>
+    <p class="hint" data-i="hintp">Clique un emplacement vide pour choisir un joueur de ce poste, ou sélectionne un joueur ici puis un emplacement.</p>
+    <ul id="roster"></ul>
+  </aside>
+</main>
+
+<dialog id="editor">
+  <h2 id="edTitle"></h2>
+  <div class="row" style="align-items:center;margin-bottom:10px">
+    <div class="prev" id="edPrev"></div>
+    <div style="display:grid;gap:6px">
+      <button id="edPhoto" type="button" data-i="photo">Choisir une photo</button>
+      <button id="edNoPhoto" type="button" data-i="nophoto">Retirer la photo</button>
+      <input id="edFile" type="file" accept="image/*" hidden>
+    </div>
+  </div>
+  <div class="row"><label class="field"><span data-i="first">Prénom</span><input id="edFirst" maxlength="20"></label><label class="field"><span data-i="last">Nom</span><input id="edLast" maxlength="20"></label></div>
+  <div class="row"><label class="field"><span data-i="nick">Surnom</span><input id="edNick" maxlength="20"></label>
+  <label class="field"><span data-i="disp">Nom affiché</span><select id="edDm"><option value="full" data-i="d_full">Prénom + Nom</option><option value="nick" data-i="d_nick">Surnom</option><option value="first" data-i="d_first">Prénom</option><option value="last" data-i="d_last">Nom</option><option value="custom" data-i="d_custom">Personnalisé</option></select></label></div>
+  <label class="field" id="edCustomW" hidden><span data-i="custom">Nom personnalisé</span><input id="edName" maxlength="24"></label>
+  <div class="row">
+    <label class="field"><span data-i="num">Numéro</span><input id="edNum" type="number" min="0" max="99"></label>
+    <label class="field"><span data-i="pos">Poste</span><select id="edPos"><option value="GK" data-i="p_gk">GK (gardien)</option><option value="DF" data-i="p_df">DF (défenseur)</option><option value="MF" data-i="p_mf">MF (milieu)</option><option value="FW" data-i="p_fw">FW (attaquant)</option></select></label>
+  </div>
+  <div class="field"><span data-i="lvl">Niveau : </span><b id="edLvlV">70</b><span class="steprow"><button type="button" class="step pm minus" id="lvM" aria-label="-1">−</button><input id="edLvl" type="range" min="1" max="99" value="70" style="flex:1"><button type="button" class="step pm plus" id="lvP" aria-label="+1">+</button></span></div>
+  <label class="field"><span data-i="ed_cat">Catégorie</span><select id="edCat"></select></label>
+  <div class="field"><span data-i="color">Couleur</span><div class="sws" id="edColors"></div></div>
+  <div class="acts">
+    <button id="edDel" type="button" data-i="del">Supprimer</button>
+    <button id="edCancel" type="button" data-i="cancel">Annuler</button>
+    <button id="edSave" type="button" class="main" data-i="save">Enregistrer</button>
+  </div>
+</dialog>
+
+<dialog id="saves">
+  <h2 data-i="saves">Mes compos</h2>
+  <div class="row"><input id="svName" data-ip="sv_name" placeholder="Nom de la compo" maxlength="30" style="flex:1"><button id="svSave" class="main" data-i="save">Enregistrer</button></div>
+  <p class="hint" id="svMsg" style="margin-top:6px"></p>
+  <ul id="svList"></ul>
+  <div class="acts">
+    <button id="svNew" data-i="sv_new">Nouvelle compo</button>
+    <button id="svExport" data-i="sv_exp">Exporter</button>
+    <button id="svImport" data-i="sv_imp">Importer</button>
+    <input id="svFile" type="file" accept=".json" hidden>
+    <button id="svClose" data-i="close">Fermer</button>
+  </div>
+</dialog>
+
+<dialog id="look">
+  <h2 data-i="look">Apparence</h2>
+  <p class="hint" data-i="lk_hint">Choisis un thème, ou règle les couleurs toi-même.</p>
+  <div class="tiles" id="tiles"></div>
+  <h2 style="font-size:1.1rem;margin-top:12px" data-i="lk_custom">Personnaliser</h2>
+  <div class="pick">
+    <label class="field"><span data-i="c_bg">Fond</span><input type="color" id="cBg"></label>
+    <label class="field"><span data-i="c_pitch">Terrain</span><input type="color" id="cPitch"></label>
+    <label class="field"><span data-i="c_acc">Couleur principale</span><input type="color" id="cAcc"></label>
+    <label class="field"><span data-i="c_acc2">Couleur secondaire</span><input type="color" id="cAcc2"></label>
+  </div>
+  <label class="hint" style="display:block"><input type="checkbox" id="cGlow" style="width:auto"><span data-i="c_glow"> Lueur néon sur les lignes</span></label>
+  <div class="acts"><button id="lookReset" data-i="reset">Réinitialiser</button><button id="lookClose" class="main" data-i="close">Fermer</button></div>
+</dialog>
+
+<dialog id="logoDlg">
+  <h2 data-i="lg_title">Logo de l'équipe</h2>
+  <div class="row" style="align-items:center;margin-bottom:10px">
+    <div class="prev lgprev" id="lgPrev"></div>
+    <div style="display:grid;gap:6px;flex:1">
+      <button id="lgImport" type="button" data-i="lg_import">Importer une image</button>
+      <button id="lgRemove" type="button" data-i="lg_remove">Aucun logo</button>
+      <input id="lgFile" type="file" accept="image/*" hidden>
+    </div>
+  </div>
+  <div class="field"><span data-i="lg_shape">Forme</span><div class="tiles mini" id="lgShapes"></div></div>
+  <div class="field"><span data-i="lg_pat">Motif</span><div class="tiles mini" id="lgPats"></div></div>
+  <label class="field"><span data-i="lg_text">Texte (3 lettres max)</span><input id="lgTxt" maxlength="3"></label>
+  <div class="field"><span data-i="lg_colors">Couleurs</span>
+    <div class="seg"><button type="button" id="lgModeS" data-i="lg_simple">Simple</button><button type="button" id="lgModeA" data-i="lg_adv">Détaillé</button></div>
+    <div id="lgSimple"><span class="lbl2" data-i="lg_c1">Couleur 1</span><div class="sws" id="lgSw1"></div><span class="lbl2" data-i="lg_c2" style="margin-top:10px">Couleur 2</span><div class="sws" id="lgSw2"></div></div>
+    <div id="lgAdv" class="pick" hidden><label class="field"><span data-i="lg_c1">Couleur 1</span><input type="color" id="lgC1"></label><label class="field"><span data-i="lg_c2">Couleur 2</span><input type="color" id="lgC2"></label></div>
+  </div>
+  <div class="acts"><button id="lgClose" class="main" data-i="close">Fermer</button></div>
+</dialog>
+
+<dialog id="catDlg">
+  <h2 data-i="cat_title">Mes catégories</h2>
+  <p class="hint" data-i="cat_hint">Une catégorie sert à ranger tes joueurs, par équipe par exemple, ou à te faire un répertoire de joueurs précis à sélectionner.</p>
+  <ul id="catList"></ul>
+  <div class="row" style="margin-top:8px"><input id="catNew" data-ip="cat_ph" placeholder="Nouvelle catégorie…" maxlength="24" style="flex:1"><button id="catAdd" class="main" data-i="cat_add">Ajouter</button></div>
+  <div class="acts"><button id="catClose" data-i="close">Fermer</button></div>
+</dialog>
+
+<dialog id="card">
+  <div class="fc">
+    <div class="fc-top">
+      <div class="fc-av" id="fcAv"></div>
+      <div style="min-width:0"><div class="fc-name" id="fcName"></div><div class="fc-sub" id="fcSub"></div></div>
+      <div class="fc-ovr" id="fcOvr"></div>
+    </div>
+    <div class="fc-rate" id="fcRate"></div>
+    <dl class="fc-grid" id="fcGrid"></dl>
+    <label class="field"><span data-i="fc_notes">Notes</span><textarea id="fcNotes" maxlength="300" rows="3"></textarea></label>
+    <div class="acts">
+      <button type="button" id="fcEdit" data-i="edit">Modifier</button>
+      <button type="button" id="fcCap" data-i="captain">Capitaine</button>
+      <button type="button" id="fcPlace" data-i="fc_place">Placer</button>
+      <button type="button" id="fcRemove" data-i="fc_remove">Retirer</button>
+      <button type="button" id="fcClose" class="main" data-i="close">Fermer</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="picker">
+  <h2 id="pkTitle"></h2>
+  <button id="pkNew" class="main" style="width:100%"></button>
+  <input id="pkQ" data-ip="pk_q" placeholder="Rechercher…" style="width:100%;margin-top:8px">
+  <select id="pkCat" style="width:100%;margin-top:8px" hidden></select>
+  <label class="hint" style="display:block;margin-top:6px"><input type="checkbox" id="pkAll" style="width:auto"><span data-i="pk_all"> Afficher tous les postes</span></label>
+  <ul id="pkList"></ul>
+  <div class="acts"><button id="pkClose" data-i="close">Fermer</button></div>
+</dialog>
+
+<script>
+const COLORS={Rouge:"#d9472b",Bleu:"#2f8fd0",Vert:"#3f9a45",Violet:"#7e57c2",Orange:"#e08a1e",Rose:"#d6478a",Gris:"#5f6b66",Transparent:"transparent"};
+const FORM_NAMES=["3-3-4","3-4-1-2","3-4-2-1","3-4-3","3-5-1-1","3-5-2","3-6-1","4-1-2-1-2","4-1-3-2","4-1-4-1","4-2-1-3","4-2-2-2","4-2-3-1","4-2-4","4-3-1-2","4-3-2-1","4-3-3","4-4-1-1","4-4-2","4-5-1","5-2-1-2","5-2-3","5-3-2","5-4-1"];
+function build(name){
+  const rows=name.split("-").map(Number), n=rows.length, out=[["GK",50,89]];
+  rows.forEach((m,k)=>{
+    const y=Math.round((72-k*(57/(n-1)))*10)/10, pos=k===0?"DF":(k===n-1?"FW":"MF");
+    const step=m===2?32:m===3?30:m===4?25:m===5?19.5:16;
+    for(let j=0;j<m;j++) out.push([pos,Math.round((50+(j-(m-1)/2)*step)*10)/10,y]);
+  });
+  return out;
+}
+const FORMATIONS={}; FORM_NAMES.forEach(f=>FORMATIONS[f]=build(f));
+let state={psz2:1,cats:[],sortBy:"added",sortDir:1,catF:"all",psize:100,logo:null,lang:"fr",lookv:2,lgMode:"simple",look:{id:"classic"},saves:[],teamName:"",formation:"4-4-2",roster:[],slots:{},bench:[],reserve:[],pos:{},free:false,rmode:"ovr",captain:null,selected:null};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const $=id=>document.getElementById(id);
+const byId=id=>state.roster.find(p=>p.id===id);
+const initials=n=>(n||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const lab=p=>p.num!==""&&p.num!=null?String(p.num):initials(p.name);
+const L={
+fr:{eyebrow:"Tactique · Compos · Équipes",sub:"Crée tes joueurs, monte ta compo, sauvegarde tes équipes.",team:"Nom de l'équipe",look:"Apparence",saves:"Mes équipes",clear:"Vider",copy:"Copier",img:"Image",rm_ovr:"Niveau : OVR (1-99)",rm_stars:"Niveau : étoiles",rm_off:"Niveau : masqué",free:" Déplacer librement",posr:"↺ Positions",myp:"Mes joueurs",hintp:"Clique un emplacement vide pour choisir un joueur de ce poste. Clique un joueur pour ouvrir sa fiche.",newp:"+ Créer un joueur",ed_new:"Créer un joueur",ed_edit:"Modifier le joueur",photo:"Choisir une photo",nophoto:"Retirer la photo",first:"Prénom",last:"Nom",nick:"Surnom",disp:"Nom affiché",d_nick:"Surnom",d_first:"Prénom",d_last:"Nom",d_full:"Prénom + Nom",d_custom:"Personnalisé",custom:"Nom personnalisé",num:"Numéro",pos:"Poste",p_gk:"GK (gardien)",p_df:"DF (défenseur)",p_mf:"MF (milieu)",p_fw:"FW (attaquant)",lvl:"Niveau : ",color:"Couleur",del:"Supprimer",cancel:"Annuler",save:"Enregistrer",sv_name:"Nom de l'équipe",sv_new:"Nouvelle équipe",sv_exp:"Exporter",sv_imp:"Importer",close:"Fermer",sv_none:"Aucune équipe enregistrée pour l'instant.",sv_upd:"Équipe « {n} » mise à jour.",sv_add:"Équipe « {n} » enregistrée.",sv_empty:"Équipe vide prête.",sv_ok:"Sauvegarde importée.",sv_bad:"Fichier invalide.",sv_cdel:"Supprimer l'équipe « {n} » ?",sv_cimp:"Remplacer tes joueurs et tes équipes actuels par cette sauvegarde ?",lk_hint:"Choisis un thème, ou règle les couleurs toi-même.",lk_custom:"Personnaliser",c_bg:"Fond",c_pitch:"Terrain",c_acc:"Couleur principale",c_acc2:"Couleur secondaire",c_glow:" Lueur néon sur les lignes",reset:"Réinitialiser",pk_t:"Choisir un joueur",pk_q:"Rechercher…",pk_all:" Afficher tous les postes",pk_none:"Aucun joueur disponible. Crée-en un, ou coche « Afficher tous les postes ».",bench:"Banc",reserve:"Réservistes",starters:"Titulaires",avg:"Moyenne",formation:"Formation",captain:"Capitaine",myteam:"Mon équipe",noplayer:"Aucun joueur pour l'instant.",full:"⚠ Mémoire du navigateur pleine : exporte ta sauvegarde.",logo:"Logo",lg_title:"Logo de l'équipe",lg_import:"Importer une image",lg_remove:"Aucun logo",lg_shape:"Forme",lg_text:"Texte (3 lettres max)",lg_pat:"Motif",pt_none:"Uni",pt_stripe:"Rayures",pt_half:"Moitié",lg_c1:"Couleur 1",lg_c2:"Couleur 2",sh_shield:"Écusson",sh_round:"Rond",sh_hex:"Hexagone",sh_diamond:"Losange",sh_square:"Carré",psize:"Taille des joueurs",so_added:"Ordre d'ajout",so_name:"A → Z",so_num:"Numéro",so_ovr:"Meilleur niveau",so_pos:"Poste",so_cat:"Catégorie",cat_mgr:"Gérer",cat_all:"Toutes catégories",cat_none:"Sans catégorie",cat_title:"Mes catégories",cat_ph:"Nouvelle catégorie…",cat_add:"Ajouter",cat_empty:"Aucune catégorie pour l'instant.",cat_cdel:"Supprimer la catégorie « {n} » ? Ses joueurs passeront en « Sans catégorie ».",ed_cat:"Catégorie",sort_dir:"Inverser l'ordre",cat_hint:"Une catégorie sert à ranger tes joueurs, par équipe par exemple, ou à te faire un répertoire de joueurs précis à sélectionner.",sort_rev:"Inversé",display:"Affichage",tl_sort:"Trier par",fc_notes:"Notes",fc_status:"Statut",fc_starter:"Titulaire",fc_unplaced:"Non placé",fc_used:"Équipes enregistrées : {n}",edit:"Modifier",fc_place:"Placer",fc_remove:"Retirer",fc_level:"Niveau",lg_colors:"Couleurs",lg_simple:"Simple",lg_adv:"Détaillé"},
+en:{eyebrow:"Tactics · Lineups · Teams",sub:"Create your players, build your lineup, save your teams.",team:"Team name",look:"Appearance",saves:"My teams",clear:"Clear",copy:"Copy",img:"Image",rm_ovr:"Rating: OVR (1-99)",rm_stars:"Rating: stars",rm_off:"Rating: hidden",free:" Move freely",posr:"↺ Positions",myp:"My players",hintp:"Click an empty spot to pick a player for that position. Click a player to open their card.",newp:"+ Create a player",ed_new:"Create a player",ed_edit:"Edit player",photo:"Choose a photo",nophoto:"Remove photo",first:"First name",last:"Last name",nick:"Nickname",disp:"Display name",d_nick:"Nickname",d_first:"First name",d_last:"Last name",d_full:"First + Last",d_custom:"Custom",custom:"Custom name",num:"Number",pos:"Position",p_gk:"GK (goalkeeper)",p_df:"DF (defender)",p_mf:"MF (midfielder)",p_fw:"FW (forward)",lvl:"Rating: ",color:"Color",del:"Delete",cancel:"Cancel",save:"Save",sv_name:"Team name",sv_new:"New team",sv_exp:"Export",sv_imp:"Import",close:"Close",sv_none:"No saved team yet.",sv_upd:"Team “{n}” updated.",sv_add:"Team “{n}” saved.",sv_empty:"Empty team ready.",sv_ok:"Backup imported.",sv_bad:"Invalid file.",sv_cdel:"Delete team “{n}”?",sv_cimp:"Replace your current players and teams with this backup?",lk_hint:"Pick a theme, or set the colors yourself.",lk_custom:"Customize",c_bg:"Background",c_pitch:"Pitch",c_acc:"Main color",c_acc2:"Second color",c_glow:" Neon glow on lines",reset:"Reset",pk_t:"Pick a player",pk_q:"Search…",pk_all:" Show all positions",pk_none:"No player available. Create one, or tick “Show all positions”.",bench:"Bench",reserve:"Reserves",starters:"Starters",avg:"Average",formation:"Formation",captain:"Captain",myteam:"My team",noplayer:"No players yet.",full:"⚠ Browser storage full: export your backup.",logo:"Logo",lg_title:"Team logo",lg_import:"Import an image",lg_remove:"No logo",lg_shape:"Shape",lg_text:"Text (3 letters max)",lg_pat:"Pattern",pt_none:"Solid",pt_stripe:"Stripes",pt_half:"Half",lg_c1:"Color 1",lg_c2:"Color 2",sh_shield:"Shield",sh_round:"Round",sh_hex:"Hexagon",sh_diamond:"Diamond",sh_square:"Square",psize:"Player size",so_added:"Order added",so_name:"A → Z",so_num:"Number",so_ovr:"Best rating",so_pos:"Position",so_cat:"Category",cat_mgr:"Manage",cat_all:"All categories",cat_none:"No category",cat_title:"My categories",cat_ph:"New category…",cat_add:"Add",cat_empty:"No category yet.",cat_cdel:"Delete category “{n}”? Its players will become “No category”.",ed_cat:"Category",sort_dir:"Reverse order",cat_hint:"A category lets you sort your players, by team for instance, or build a directory of specific players to pick from.",sort_rev:"Reversed",display:"Display",tl_sort:"Sort by",fc_notes:"Notes",fc_status:"Status",fc_starter:"Starter",fc_unplaced:"Not placed",fc_used:"Saved teams: {n}",edit:"Edit",fc_place:"Place",fc_remove:"Remove",fc_level:"Rating",lg_colors:"Colors",lg_simple:"Simple",lg_adv:"Advanced"},
+es:{eyebrow:"Táctica · Alineaciones · Equipos",sub:"Crea tus jugadores, arma tu alineación y guarda tus equipos.",team:"Nombre del equipo",look:"Apariencia",saves:"Mis equipos",clear:"Vaciar",copy:"Copiar",img:"Imagen",rm_ovr:"Nivel: OVR (1-99)",rm_stars:"Nivel: estrellas",rm_off:"Nivel: oculto",free:" Mover libremente",posr:"↺ Posiciones",myp:"Mis jugadores",hintp:"Haz clic en un hueco vacío para elegir un jugador de esa posición. Haz clic en un jugador para abrir su ficha.",newp:"+ Crear un jugador",ed_new:"Crear un jugador",ed_edit:"Editar jugador",photo:"Elegir una foto",nophoto:"Quitar la foto",first:"Nombre",last:"Apellido",nick:"Apodo",disp:"Nombre mostrado",d_nick:"Apodo",d_first:"Nombre",d_last:"Apellido",d_full:"Nombre + Apellido",d_custom:"Personalizado",custom:"Nombre personalizado",num:"Número",pos:"Posición",p_gk:"GK (portero)",p_df:"DF (defensa)",p_mf:"MF (centrocampista)",p_fw:"FW (delantero)",lvl:"Nivel: ",color:"Color",del:"Eliminar",cancel:"Cancelar",save:"Guardar",sv_name:"Nombre del equipo",sv_new:"Nuevo equipo",sv_exp:"Exportar",sv_imp:"Importar",close:"Cerrar",sv_none:"Aún no hay equipos guardados.",sv_upd:"Equipo «{n}» actualizado.",sv_add:"Equipo «{n}» guardado.",sv_empty:"Equipo vacío listo.",sv_ok:"Copia importada.",sv_bad:"Archivo no válido.",sv_cdel:"¿Eliminar el equipo «{n}»?",sv_cimp:"¿Reemplazar tus jugadores y equipos actuales por esta copia?",lk_hint:"Elige un tema o ajusta los colores tú mismo.",lk_custom:"Personalizar",c_bg:"Fondo",c_pitch:"Campo",c_acc:"Color principal",c_acc2:"Color secundario",c_glow:" Brillo neón en las líneas",reset:"Restablecer",pk_t:"Elegir un jugador",pk_q:"Buscar…",pk_all:" Mostrar todas las posiciones",pk_none:"Ningún jugador disponible. Crea uno o marca «Mostrar todas las posiciones».",bench:"Banquillo",reserve:"Reservas",starters:"Titulares",avg:"Media",formation:"Formación",captain:"Capitán",myteam:"Mi equipo",noplayer:"Aún no hay jugadores.",full:"⚠ Memoria del navegador llena: exporta tu copia.",logo:"Logo",lg_title:"Logo del equipo",lg_import:"Importar una imagen",lg_remove:"Sin logo",lg_shape:"Forma",lg_text:"Texto (máx. 3 letras)",lg_pat:"Motivo",pt_none:"Liso",pt_stripe:"Rayas",pt_half:"Mitad",lg_c1:"Color 1",lg_c2:"Color 2",sh_shield:"Escudo",sh_round:"Redondo",sh_hex:"Hexágono",sh_diamond:"Rombo",sh_square:"Cuadrado",psize:"Tamaño de los jugadores",so_added:"Orden de adición",so_name:"A → Z",so_num:"Número",so_ovr:"Mejor nivel",so_pos:"Posición",so_cat:"Categoría",cat_mgr:"Gestionar",cat_all:"Todas categorías",cat_none:"Sin categoría",cat_title:"Mis categorías",cat_ph:"Nueva categoría…",cat_add:"Añadir",cat_empty:"Aún no hay categorías.",cat_cdel:"¿Eliminar la categoría «{n}»? Sus jugadores pasarán a «Sin categoría».",ed_cat:"Categoría",sort_dir:"Invertir el orden",cat_hint:"Una categoría sirve para ordenar a tus jugadores, por equipo por ejemplo, o para crear un directorio de jugadores concretos que puedas seleccionar.",sort_rev:"Invertido",display:"Visualización",tl_sort:"Ordenar por",fc_notes:"Notas",fc_status:"Estado",fc_starter:"Titular",fc_unplaced:"Sin colocar",fc_used:"Equipos guardados: {n}",edit:"Editar",fc_place:"Colocar",fc_remove:"Quitar",fc_level:"Nivel",lg_colors:"Colores",lg_simple:"Simple",lg_adv:"Avanzado"},
+it:{eyebrow:"Tattica · Formazioni · Squadre",sub:"Crea i tuoi giocatori, costruisci la formazione e salva le squadre.",team:"Nome della squadra",look:"Aspetto",saves:"Le mie squadre",clear:"Svuota",copy:"Copia",img:"Immagine",rm_ovr:"Livello: OVR (1-99)",rm_stars:"Livello: stelle",rm_off:"Livello: nascosto",free:" Sposta liberamente",posr:"↺ Posizioni",myp:"I miei giocatori",hintp:"Clicca un posto vuoto per scegliere un giocatore di quel ruolo. Clicca un giocatore per aprire la sua scheda.",newp:"+ Crea un giocatore",ed_new:"Crea un giocatore",ed_edit:"Modifica giocatore",photo:"Scegli una foto",nophoto:"Rimuovi la foto",first:"Nome",last:"Cognome",nick:"Soprannome",disp:"Nome visualizzato",d_nick:"Soprannome",d_first:"Nome",d_last:"Cognome",d_full:"Nome + Cognome",d_custom:"Personalizzato",custom:"Nome personalizzato",num:"Numero",pos:"Ruolo",p_gk:"GK (portiere)",p_df:"DF (difensore)",p_mf:"MF (centrocampista)",p_fw:"FW (attaccante)",lvl:"Livello: ",color:"Colore",del:"Elimina",cancel:"Annulla",save:"Salva",sv_name:"Nome della squadra",sv_new:"Nuova squadra",sv_exp:"Esporta",sv_imp:"Importa",close:"Chiudi",sv_none:"Nessuna squadra salvata.",sv_upd:"Squadra «{n}» aggiornata.",sv_add:"Squadra «{n}» salvata.",sv_empty:"Squadra vuota pronta.",sv_ok:"Backup importato.",sv_bad:"File non valido.",sv_cdel:"Eliminare la squadra «{n}»?",sv_cimp:"Sostituire giocatori e squadre attuali con questo backup?",lk_hint:"Scegli un tema o imposta i colori da solo.",lk_custom:"Personalizza",c_bg:"Sfondo",c_pitch:"Campo",c_acc:"Colore principale",c_acc2:"Colore secondario",c_glow:" Bagliore neon sulle linee",reset:"Ripristina",pk_t:"Scegli un giocatore",pk_q:"Cerca…",pk_all:" Mostra tutti i ruoli",pk_none:"Nessun giocatore disponibile. Creane uno o spunta «Mostra tutti i ruoli».",bench:"Panchina",reserve:"Riserve",starters:"Titolari",avg:"Media",formation:"Modulo",captain:"Capitano",myteam:"La mia squadra",noplayer:"Ancora nessun giocatore.",full:"⚠ Memoria del browser piena: esporta il backup.",logo:"Logo",lg_title:"Logo della squadra",lg_import:"Importa un'immagine",lg_remove:"Nessun logo",lg_shape:"Forma",lg_text:"Testo (max 3 lettere)",lg_pat:"Motivo",pt_none:"Tinta unita",pt_stripe:"Righe",pt_half:"Metà",lg_c1:"Colore 1",lg_c2:"Colore 2",sh_shield:"Scudetto",sh_round:"Tondo",sh_hex:"Esagono",sh_diamond:"Rombo",sh_square:"Quadrato",psize:"Dimensione dei giocatori",so_added:"Ordine di aggiunta",so_name:"A → Z",so_num:"Numero",so_ovr:"Miglior livello",so_pos:"Ruolo",so_cat:"Categoria",cat_mgr:"Gestisci",cat_all:"Tutte le categorie",cat_none:"Senza categoria",cat_title:"Le mie categorie",cat_ph:"Nuova categoria…",cat_add:"Aggiungi",cat_empty:"Nessuna categoria per ora.",cat_cdel:"Eliminare la categoria «{n}»? I suoi giocatori passeranno a «Senza categoria».",ed_cat:"Categoria",sort_dir:"Inverti l'ordine",cat_hint:"Una categoria serve a ordinare i tuoi giocatori, ad esempio per squadra, o a creare un elenco di giocatori specifici da selezionare.",sort_rev:"Invertito",display:"Visualizzazione",tl_sort:"Ordina per",fc_notes:"Note",fc_status:"Stato",fc_starter:"Titolare",fc_unplaced:"Non schierato",fc_used:"Squadre salvate: {n}",edit:"Modifica",fc_place:"Schiera",fc_remove:"Rimuovi",fc_level:"Livello",lg_colors:"Colori",lg_simple:"Semplice",lg_adv:"Avanzato"},
+pt:{eyebrow:"Tática · Escalações · Equipas",sub:"Cria os teus jogadores, monta a escalação e guarda as tuas equipas.",team:"Nome da equipa",look:"Aparência",saves:"As minhas equipas",clear:"Limpar",copy:"Copiar",img:"Imagem",rm_ovr:"Nível: OVR (1-99)",rm_stars:"Nível: estrelas",rm_off:"Nível: oculto",free:" Mover livremente",posr:"↺ Posições",myp:"Os meus jogadores",hintp:"Clica numa vaga vazia para escolher um jogador dessa posição. Clica num jogador para abrir a sua ficha.",newp:"+ Criar um jogador",ed_new:"Criar um jogador",ed_edit:"Editar jogador",photo:"Escolher uma foto",nophoto:"Remover a foto",first:"Nome",last:"Apelido",nick:"Alcunha",disp:"Nome apresentado",d_nick:"Alcunha",d_first:"Nome",d_last:"Apelido",d_full:"Nome + Apelido",d_custom:"Personalizado",custom:"Nome personalizado",num:"Número",pos:"Posição",p_gk:"GK (guarda-redes)",p_df:"DF (defesa)",p_mf:"MF (médio)",p_fw:"FW (avançado)",lvl:"Nível: ",color:"Cor",del:"Eliminar",cancel:"Cancelar",save:"Guardar",sv_name:"Nome da equipa",sv_new:"Nova equipa",sv_exp:"Exportar",sv_imp:"Importar",close:"Fechar",sv_none:"Ainda não há equipas guardadas.",sv_upd:"Equipa «{n}» atualizada.",sv_add:"Equipa «{n}» guardada.",sv_empty:"Equipa vazia pronta.",sv_ok:"Cópia importada.",sv_bad:"Ficheiro inválido.",sv_cdel:"Eliminar a equipa «{n}»?",sv_cimp:"Substituir os teus jogadores e equipas atuais por esta cópia?",lk_hint:"Escolhe um tema ou ajusta as cores tu mesmo.",lk_custom:"Personalizar",c_bg:"Fundo",c_pitch:"Campo",c_acc:"Cor principal",c_acc2:"Cor secundária",c_glow:" Brilho néon nas linhas",reset:"Repor",pk_t:"Escolher um jogador",pk_q:"Pesquisar…",pk_all:" Mostrar todas as posições",pk_none:"Nenhum jogador disponível. Cria um ou marca «Mostrar todas as posições».",bench:"Banco",reserve:"Reservas",starters:"Titulares",avg:"Média",formation:"Formação",captain:"Capitão",myteam:"A minha equipa",noplayer:"Ainda não há jogadores.",full:"⚠ Memória do navegador cheia: exporta a tua cópia.",logo:"Logótipo",lg_title:"Logótipo da equipa",lg_import:"Importar uma imagem",lg_remove:"Sem logótipo",lg_shape:"Forma",lg_text:"Texto (máx. 3 letras)",lg_pat:"Padrão",pt_none:"Liso",pt_stripe:"Listras",pt_half:"Metade",lg_c1:"Cor 1",lg_c2:"Cor 2",sh_shield:"Escudo",sh_round:"Redondo",sh_hex:"Hexágono",sh_diamond:"Losango",sh_square:"Quadrado",psize:"Tamanho dos jogadores",so_added:"Ordem de adição",so_name:"A → Z",so_num:"Número",so_ovr:"Melhor nível",so_pos:"Posição",so_cat:"Categoria",cat_mgr:"Gerir",cat_all:"Todas categorias",cat_none:"Sem categoria",cat_title:"As minhas categorias",cat_ph:"Nova categoria…",cat_add:"Adicionar",cat_empty:"Ainda não há categorias.",cat_cdel:"Eliminar a categoria «{n}»? Os seus jogadores ficarão «Sem categoria».",ed_cat:"Categoria",sort_dir:"Inverter a ordem",cat_hint:"Uma categoria serve para organizar os teus jogadores, por equipa por exemplo, ou para criar um diretório de jogadores específicos que podes selecionar.",sort_rev:"Invertido",display:"Visualização",tl_sort:"Ordenar por",fc_notes:"Notas",fc_status:"Estado",fc_starter:"Titular",fc_unplaced:"Sem posição",fc_used:"Equipas guardadas: {n}",edit:"Editar",fc_place:"Colocar",fc_remove:"Remover",fc_level:"Nível",lg_colors:"Cores",lg_simple:"Simples",lg_adv:"Avançado"},
+ru:{eyebrow:"Тактика · Составы · Команды",sub:"Создавай игроков, собирай состав и сохраняй команды.",team:"Название команды",look:"Стиль",saves:"Мои команды",clear:"Очистить",copy:"Копировать",img:"Картинка",rm_ovr:"Уровень: OVR (1-99)",rm_stars:"Уровень: звёзды",rm_off:"Уровень: скрыт",free:" Свободное перемещение",posr:"↺ Позиции",myp:"Мои игроки",hintp:"Нажми на пустое место, чтобы выбрать игрока этой позиции. Нажми на игрока, чтобы открыть его карточку.",newp:"+ Создать игрока",ed_new:"Создать игрока",ed_edit:"Изменить игрока",photo:"Выбрать фото",nophoto:"Убрать фото",first:"Имя",last:"Фамилия",nick:"Прозвище",disp:"Отображаемое имя",d_nick:"Прозвище",d_first:"Имя",d_last:"Фамилия",d_full:"Имя + Фамилия",d_custom:"Своё",custom:"Своё имя",num:"Номер",pos:"Позиция",p_gk:"GK (вратарь)",p_df:"DF (защитник)",p_mf:"MF (полузащитник)",p_fw:"FW (нападающий)",lvl:"Уровень: ",color:"Цвет",del:"Удалить",cancel:"Отмена",save:"Сохранить",sv_name:"Название команды",sv_new:"Новая команда",sv_exp:"Экспорт",sv_imp:"Импорт",close:"Закрыть",sv_none:"Сохранённых команд пока нет.",sv_upd:"Команда «{n}» обновлена.",sv_add:"Команда «{n}» сохранена.",sv_empty:"Пустая команда готова.",sv_ok:"Резервная копия импортирована.",sv_bad:"Неверный файл.",sv_cdel:"Удалить команду «{n}»?",sv_cimp:"Заменить текущих игроков и команды этой копией?",lk_hint:"Выбери тему или настрой цвета сам.",lk_custom:"Настроить",c_bg:"Фон",c_pitch:"Поле",c_acc:"Основной цвет",c_acc2:"Второй цвет",c_glow:" Неоновое свечение линий",reset:"Сбросить",pk_t:"Выбрать игрока",pk_q:"Поиск…",pk_all:" Показать все позиции",pk_none:"Нет доступных игроков. Создай нового или отметь «Показать все позиции».",bench:"Скамейка",reserve:"Резерв",starters:"Основа",avg:"Среднее",formation:"Схема",captain:"Капитан",myteam:"Моя команда",noplayer:"Игроков пока нет.",full:"⚠ Память браузера заполнена: экспортируй копию.",logo:"Лого",lg_title:"Логотип команды",lg_import:"Импортировать картинку",lg_remove:"Без логотипа",lg_shape:"Форма",lg_text:"Текст (до 3 букв)",lg_pat:"Узор",pt_none:"Однотонный",pt_stripe:"Полосы",pt_half:"Половина",lg_c1:"Цвет 1",lg_c2:"Цвет 2",sh_shield:"Щит",sh_round:"Круг",sh_hex:"Шестиугольник",sh_diamond:"Ромб",sh_square:"Квадрат",psize:"Размер игроков",so_added:"По дате",so_name:"А → Я",so_num:"Номер",so_ovr:"Лучший уровень",so_pos:"Позиция",so_cat:"Категория",cat_mgr:"Управлять",cat_all:"Все категории",cat_none:"Без категории",cat_title:"Мои категории",cat_ph:"Новая категория…",cat_add:"Добавить",cat_empty:"Категорий пока нет.",cat_cdel:"Удалить категорию «{n}»? Её игроки станут «Без категории».",ed_cat:"Категория",sort_dir:"Обратный порядок",cat_hint:"Категория помогает сортировать игроков, например по командам, или собрать справочник конкретных игроков, которых можно выбирать.",sort_rev:"Наоборот",display:"Отображение",tl_sort:"Сортировать по",fc_notes:"Заметки",fc_status:"Статус",fc_starter:"Основа",fc_unplaced:"Не размещён",fc_used:"Сохранённых команд: {n}",edit:"Изменить",fc_place:"Поставить",fc_remove:"Убрать",fc_level:"Уровень",lg_colors:"Цвета",lg_simple:"Простой",lg_adv:"Расширенный"},
+el:{eyebrow:"Τακτική · Συνθέσεις · Ομάδες",sub:"Δημιούργησε παίκτες, φτιάξε σύνθεση και αποθήκευσε τις ομάδες σου.",team:"Όνομα ομάδας",look:"Εμφάνιση",saves:"Οι ομάδες μου",clear:"Καθαρισμός",copy:"Αντιγραφή",img:"Εικόνα",rm_ovr:"Επίπεδο: OVR (1-99)",rm_stars:"Επίπεδο: αστέρια",rm_off:"Επίπεδο: κρυφό",free:" Ελεύθερη μετακίνηση",posr:"↺ Θέσεις",myp:"Οι παίκτες μου",hintp:"Πάτησε μια κενή θέση για να διαλέξεις παίκτη. Πάτησε έναν παίκτη για να ανοίξει η κάρτα του.",newp:"+ Δημιουργία παίκτη",ed_new:"Δημιουργία παίκτη",ed_edit:"Επεξεργασία παίκτη",photo:"Επιλογή φωτογραφίας",nophoto:"Αφαίρεση φωτογραφίας",first:"Όνομα",last:"Επώνυμο",nick:"Παρατσούκλι",disp:"Εμφανιζόμενο όνομα",d_nick:"Παρατσούκλι",d_first:"Όνομα",d_last:"Επώνυμο",d_full:"Όνομα + Επώνυμο",d_custom:"Προσαρμοσμένο",custom:"Προσαρμοσμένο όνομα",num:"Αριθμός",pos:"Θέση",p_gk:"GK (τερματοφύλακας)",p_df:"DF (αμυντικός)",p_mf:"MF (μέσος)",p_fw:"FW (επιθετικός)",lvl:"Επίπεδο: ",color:"Χρώμα",del:"Διαγραφή",cancel:"Ακύρωση",save:"Αποθήκευση",sv_name:"Όνομα ομάδας",sv_new:"Νέα ομάδα",sv_exp:"Εξαγωγή",sv_imp:"Εισαγωγή",close:"Κλείσιμο",sv_none:"Δεν υπάρχουν αποθηκευμένες ομάδες.",sv_upd:"Η ομάδα «{n}» ενημερώθηκε.",sv_add:"Η ομάδα «{n}» αποθηκεύτηκε.",sv_empty:"Έτοιμη κενή ομάδα.",sv_ok:"Το αντίγραφο ασφαλείας εισήχθη.",sv_bad:"Μη έγκυρο αρχείο.",sv_cdel:"Διαγραφή της ομάδας «{n}»;",sv_cimp:"Αντικατάσταση των παικτών και ομάδων με αυτό το αντίγραφο;",lk_hint:"Διάλεξε θέμα ή ρύθμισε μόνος τα χρώματα.",lk_custom:"Προσαρμογή",c_bg:"Φόντο",c_pitch:"Γήπεδο",c_acc:"Βασικό χρώμα",c_acc2:"Δεύτερο χρώμα",c_glow:" Νέον λάμψη στις γραμμές",reset:"Επαναφορά",pk_t:"Επιλογή παίκτη",pk_q:"Αναζήτηση…",pk_all:" Εμφάνιση όλων των θέσεων",pk_none:"Δεν υπάρχει διαθέσιμος παίκτης. Δημιούργησε έναν ή τσέκαρε «Εμφάνιση όλων των θέσεων».",bench:"Πάγκος",reserve:"Αναπληρωματικοί",starters:"Βασικοί",avg:"Μέσος όρος",formation:"Διάταξη",captain:"Αρχηγός",myteam:"Η ομάδα μου",noplayer:"Δεν υπάρχουν παίκτες ακόμα.",full:"⚠ Η μνήμη του προγράμματος περιήγησης γέμισε: κάνε εξαγωγή.",logo:"Λογότυπο",lg_title:"Λογότυπο ομάδας",lg_import:"Εισαγωγή εικόνας",lg_remove:"Χωρίς λογότυπο",lg_shape:"Σχήμα",lg_text:"Κείμενο (έως 3 γράμματα)",lg_pat:"Μοτίβο",pt_none:"Μονόχρωμο",pt_stripe:"Ρίγες",pt_half:"Μισό",lg_c1:"Χρώμα 1",lg_c2:"Χρώμα 2",sh_shield:"Θυρεός",sh_round:"Κύκλος",sh_hex:"Εξάγωνο",sh_diamond:"Ρόμβος",sh_square:"Τετράγωνο",psize:"Μέγεθος παικτών",so_added:"Σειρά προσθήκης",so_name:"Α → Ω",so_num:"Αριθμός",so_ovr:"Καλύτερο επίπεδο",so_pos:"Θέση",so_cat:"Κατηγορία",cat_mgr:"Διαχείριση",cat_all:"Όλες οι κατηγορίες",cat_none:"Χωρίς κατηγορία",cat_title:"Οι κατηγορίες μου",cat_ph:"Νέα κατηγορία…",cat_add:"Προσθήκη",cat_empty:"Δεν υπάρχουν κατηγορίες ακόμα.",cat_cdel:"Διαγραφή της κατηγορίας «{n}»; Οι παίκτες της θα γίνουν «Χωρίς κατηγορία».",ed_cat:"Κατηγορία",sort_dir:"Αντιστροφή σειράς",cat_hint:"Μια κατηγορία σε βοηθά να ταξινομείς τους παίκτες σου, π.χ. ανά ομάδα, ή να φτιάξεις έναν κατάλογο συγκεκριμένων παικτών για επιλογή.",sort_rev:"Ανάποδα",display:"Εμφάνιση",tl_sort:"Ταξινόμηση κατά",fc_notes:"Σημειώσεις",fc_status:"Κατάσταση",fc_starter:"Βασικός",fc_unplaced:"Δεν τοποθετήθηκε",fc_used:"Αποθηκευμένες ομάδες: {n}",edit:"Αλλαγή",fc_place:"Βάλε",fc_remove:"Αφαίρεση",fc_level:"Επίπεδο",lg_colors:"Χρώματα",lg_simple:"Απλό",lg_adv:"Αναλυτικό"},
+ja:{eyebrow:"戦術 · フォーメーション · チーム",sub:"選手を作って、フォーメーションを組み、チームを保存しよう。",team:"チーム名",look:"外観",saves:"マイチーム",clear:"クリア",copy:"コピー",img:"画像",rm_ovr:"レベル: OVR (1-99)",rm_stars:"レベル: 星",rm_off:"レベル: 非表示",free:" 自由に動かす",posr:"↺ 位置",myp:"マイ選手",hintp:"空きポジションをクリックして選手を選択。選手をクリックすると選手カードが開きます。",newp:"+ 選手を作成",ed_new:"選手を作成",ed_edit:"選手を編集",photo:"写真を選ぶ",nophoto:"写真を外す",first:"名",last:"姓",nick:"ニックネーム",disp:"表示名",d_nick:"ニックネーム",d_first:"名",d_last:"姓",d_full:"名 + 姓",d_custom:"カスタム",custom:"カスタム名",num:"背番号",pos:"ポジション",p_gk:"GK (ゴールキーパー)",p_df:"DF (ディフェンダー)",p_mf:"MF (ミッドフィールダー)",p_fw:"FW (フォワード)",lvl:"レベル: ",color:"色",del:"削除",cancel:"キャンセル",save:"保存",sv_name:"チーム名",sv_new:"新しいチーム",sv_exp:"エクスポート",sv_imp:"インポート",close:"閉じる",sv_none:"保存されたチームはまだありません。",sv_upd:"チーム「{n}」を更新しました。",sv_add:"チーム「{n}」を保存しました。",sv_empty:"空のチームを用意しました。",sv_ok:"バックアップをインポートしました。",sv_bad:"無効なファイルです。",sv_cdel:"チーム「{n}」を削除しますか？",sv_cimp:"現在の選手とチームをこのバックアップで置き換えますか？",lk_hint:"テーマを選ぶか、色を自分で設定しよう。",lk_custom:"カスタマイズ",c_bg:"背景",c_pitch:"ピッチ",c_acc:"メインカラー",c_acc2:"サブカラー",c_glow:" ラインのネオン発光",reset:"リセット",pk_t:"選手を選ぶ",pk_q:"検索…",pk_all:" すべてのポジションを表示",pk_none:"選べる選手がいません。作成するか「すべてのポジションを表示」にチェック。",bench:"ベンチ",reserve:"リザーブ",starters:"先発",avg:"平均",formation:"フォーメーション",captain:"キャプテン",myteam:"マイチーム",noplayer:"まだ選手がいません。",full:"⚠ ブラウザの保存容量がいっぱいです。バックアップを書き出してください。",logo:"ロゴ",lg_title:"チームロゴ",lg_import:"画像をインポート",lg_remove:"ロゴなし",lg_shape:"形",lg_text:"文字（最大3文字）",lg_pat:"模様",pt_none:"無地",pt_stripe:"ストライプ",pt_half:"ハーフ",lg_c1:"色1",lg_c2:"色2",sh_shield:"盾",sh_round:"円",sh_hex:"六角形",sh_diamond:"ひし形",sh_square:"四角",psize:"選手のサイズ",so_added:"追加順",so_name:"あいうえお順",so_num:"背番号",so_ovr:"レベル順",so_pos:"ポジション",so_cat:"カテゴリ",cat_mgr:"管理",cat_all:"すべてのカテゴリ",cat_none:"カテゴリなし",cat_title:"マイカテゴリ",cat_ph:"新しいカテゴリ…",cat_add:"追加",cat_empty:"カテゴリはまだありません。",cat_cdel:"カテゴリ「{n}」を削除しますか？ 所属する選手は「カテゴリなし」になります。",ed_cat:"カテゴリ",sort_dir:"順序を反転",cat_hint:"カテゴリは、たとえばチームごとに選手を整理したり、選びたい特定の選手だけの名簿を作ったりするために使います。",sort_rev:"逆順",display:"表示",tl_sort:"並べ替え",fc_notes:"メモ",fc_status:"状態",fc_starter:"先発",fc_unplaced:"未配置",fc_used:"保存済みチーム：{n}",edit:"編集",fc_place:"配置",fc_remove:"外す",fc_level:"レベル",lg_colors:"色",lg_simple:"シンプル",lg_adv:"詳細"}
+};
+const t=(k,v)=>{ let x=(L[state.lang]||{})[k]||L.en[k]||L.fr[k]||k; if(v) for(const n in v) x=x.replace("{"+n+"}",v[n]); return x; };
+function applyI18n(){
+  document.documentElement.lang=state.lang||"fr";
+  document.querySelectorAll("[data-i]").forEach(e=>{ e.textContent=t(e.dataset.i); });
+  document.querySelectorAll("[data-ip]").forEach(e=>{ e.placeholder=t(e.dataset.ip); });
+  $("lang").value=state.lang||"fr";
+}
+function dispName(d){
+  const f=d.first||"", l=d.last||"", n=d.nick||"";
+  const m={nick:n,first:f,last:l,full:(f+" "+l).trim(),custom:d.custom||""}[d.dmode];
+  return (m||n||(f+" "+l).trim()||d.custom||"").trim();
+}
+const curName=()=>dispName({first:$("edFirst").value.trim(),last:$("edLast").value.trim(),nick:$("edNick").value.trim(),dmode:$("edDm").value,custom:$("edName").value.trim()});
+const rN=p=>p&&p.img&&p.num!==""&&p.num!=null?`<span class="nb">${esc(String(p.num))}</span>`:"";
+const lvl=p=>p&&p.lvl>0?p.lvl:null;
+const starVal=l=>{ if(l<=52) return .5; if(l>=85) return 5; return 1+Math.floor((l-53)/4)*.5; };
+const starsHtml=n=>{ let h=""; for(let i=0;i<5;i++) h+=n>=i+1?"★":(n>=i+.5?'<span class="st"><span class="es">★</span><span class="sf">★</span></span>':'<span class="es">★</span>'); return h; };
+const rcol=l=>`hsl(${Math.round(l*1.2)},70%,38%)`;
+const rIn=p=>{ const l=lvl(p); return l&&(state.rmode||"ovr")==="ovr"?`<span class="ovr" style="background:${rcol(l)}">${l}</span>`:""; };
+const rOut=p=>{ const l=lvl(p); return l&&state.rmode==="stars"?`<span class="stars">${starsHtml(starVal(l))}</span>`:""; };
+const rt=p=>{ const l=lvl(p); if(!l||state.rmode==="off") return ""; return (state.rmode==="stars"?'<span class="stars" style="display:inline;margin:0">'+starsHtml(starVal(l))+'</span>':l)+" · "; };
+let moved=false;
+function enableDrag(b,i){
+  b.addEventListener("pointerdown",e=>{
+    if(!state.free) return;
+    const r=$("pitch").getBoundingClientRect(), sx=e.clientX, sy=e.clientY; let drag=false, np=null;
+    b.setPointerCapture(e.pointerId);
+    const mv=ev=>{
+      if(!drag&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5) return; drag=true;
+      const x=Math.max(5,Math.min(95,(ev.clientX-r.left)/r.width*100)), y=Math.max(5,Math.min(95,(ev.clientY-r.top)/r.height*100));
+      np=[Math.round(x*10)/10,Math.round(y*10)/10]; b.style.left=np[0]+"%"; b.style.top=np[1]+"%";
+    };
+    const up=()=>{
+      b.removeEventListener("pointermove",mv); b.removeEventListener("pointerup",up);
+      if(drag&&np){ state.pos[i]=np; moved=true; setTimeout(()=>{ moved=false; },60); save(); }
+    };
+    b.addEventListener("pointermove",mv); b.addEventListener("pointerup",up);
+  });
+}
+const face=p=>p.img?`<img src="${p.img}" alt="">`:lab(p);
+function save(){ try{ localStorage.setItem("tb-team",JSON.stringify(state)); }catch(e){ $("out").textContent=t("full"); } }
+function load(){ try{ const s=JSON.parse(localStorage.getItem("tb-team")); if(s&&s.roster){ state=Object.assign(state,s); if(!s.psz2) state.psize=Math.max(50,Math.min(150,Math.round((s.psize||110)/1.1/5)*5)); if(!s.lookv) state.look={id:"classic"}; } }catch(e){}
+  state.saves=state.saves||[]; state.reserve=state.reserve||[]; state.pos=state.pos||{}; state.look=state.look||{id:"classic"}; if(!FORMATIONS[state.formation]) state.formation="4-4-2"; }
+function unplace(id){ for(const k in state.slots) if(state.slots[k]===id) delete state.slots[k]; state.bench=state.bench.filter(x=>x!==id); state.reserve=state.reserve.filter(x=>x!==id); }
+function removePlayer(id){ state.roster=state.roster.filter(p=>p.id!==id); unplace(id); if(state.captain===id) state.captain=null; if(state.selected===id) state.selected=null; }
+
+function render(){
+  applyLook(); applyI18n(); applyPsize(); updLogoBtn();
+  $("formation").value=state.formation; $("tname").value=state.teamName||"";
+  const pitch=$("pitch"); pitch.querySelectorAll(".slot").forEach(e=>e.remove());
+  pitch.classList.toggle("free",!!state.free); $("free").checked=!!state.free; $("posReset").hidden=!state.free; $("rmode").value=state.rmode||"ovr";
+  FORMATIONS[state.formation].forEach(([pos,x0,y0],i)=>{
+    const o=state.pos[i], x=o?o[0]:x0, y=o?o[1]:y0;
+    const p=byId(state.slots[i]), b=document.createElement("button");
+    b.className="slot"+(p?" filled":"")+(!p&&state.selected?" target":"");
+    b.style.left=x+"%"; b.style.top=y+"%"; if(p) b.style.setProperty("--c",p.color);
+    b.setAttribute("aria-label",p?`${p.name}, retirer`:`Emplacement ${pos}`);
+    b.innerHTML=`<span class="dot">${p?face(p):pos}${p&&state.captain===p.id?'<span class="cap">C</span>':""}${p?rIn(p)+rN(p):""}</span><span class="nm">${p?esc(p.name):""}</span>${p?rOut(p):""}`;
+    b.onclick=()=>{ if(moved){ moved=false; return; } clickSlot(i,pos); };
+    enableDrag(b,i); pitch.appendChild(b);
+  });
+  const used=new Set(Object.values(state.slots).concat(state.bench,state.reserve));
+  const ul=$("roster"); ul.innerHTML="";
+  fillCats();
+  $("sortBy").value=state.sortBy||"added"; $("sortDir").textContent="⇅ "+t("sort_rev"); $("sortDir").classList.toggle("on",(state.sortDir||1)<0); $("sortDir").title=t("sort_dir");
+  const vis=sortedRoster(state.roster.filter(p=>state.catF==="all"||(state.catF==="none"?!p.cat:p.cat===state.catF)));
+  $("pcount").textContent=vis.length===state.roster.length?state.roster.length:vis.length+" / "+state.roster.length;
+  if(!vis.length){ const li=document.createElement("li"); li.className="hint"; li.textContent=t("noplayer"); ul.appendChild(li); }
+  let lastCat=null;
+  vis.forEach(p=>{
+    if(state.sortBy==="cat"&&(p.cat||"")!==lastCat){ lastCat=p.cat||""; const h=document.createElement("li"); h.className="grp"; h.textContent=catName(lastCat)||t("cat_none"); ul.appendChild(h); }
+    const li=document.createElement("li"), b=document.createElement("button");
+    b.className="p"+(state.selected===p.id?" sel":"")+(used.has(p.id)?" used":"");
+    b.innerHTML=`<span class="av" style="--c:${p.color}">${face(p)}</span><span class="pn">${esc(p.name)}</span><span class="pos">${rt(p)}${p.num!==""&&p.num!=null?"#"+p.num+" · ":""}${p.pos}</span>`;
+    b.onclick=()=>{ if(state.selected===p.id){ state.selected=null; render(); } else openCard(p.id); };
+    const ed=document.createElement("button"); ed.className="sm"; ed.textContent="✎"; ed.title="Modifier"; ed.setAttribute("aria-label","Modifier "+p.name);
+    ed.onclick=()=>openEditor(p,null,null);
+    const cp=document.createElement("button"); cp.className="sm"; cp.textContent="C"; cp.title="Capitaine";
+    if(state.captain===p.id) cp.style.background="var(--accent)";
+    cp.onclick=()=>{ state.captain=state.captain===p.id?null:p.id; render(); };
+    li.append(b,cp,ed); ul.appendChild(li);
+  });
+  const ps=FORMATIONS[state.formation].map((_,i)=>byId(state.slots[i])).filter(Boolean), rs=ps.map(lvl).filter(Boolean);
+  const avg=rs.length?Math.round(rs.reduce((a,b)=>a+b,0)/rs.length):0;
+  $("teamstat").innerHTML=state.rmode==="off"?"":`${t("starters")} : ${ps.length}/${FORMATIONS[state.formation].length}`+(avg?` · ${t("avg")} : ${avg} OVR · ${starsHtml(starVal(avg))}`:"");
+  renderBench(); save();
+}
+function clickSlot(i,pos){
+  if(state.slots[i]){ openCard(state.slots[i]); return; }
+  else if(state.selected){ unplace(state.selected); state.slots[i]=state.selected; state.selected=null; }
+  else { openPicker(pos,id=>{ unplace(id); state.slots[i]=id; render(); }); return; }
+  render();
+}
+const ZONES=[{k:"bench",el:"bench",max:7,t:"bench"},{k:"reserve",el:"reserve",max:6,t:"reserve"}];
+function renderBench(){
+  ZONES.forEach(z=>{
+    const el=$(z.el); el.innerHTML=`<span class="hint" style="margin:0;width:100%">${t(z.t)}</span>`;
+    for(let i=0;i<z.max;i++){
+      const p=byId(state[z.k][i]), b=document.createElement("button");
+      b.className="bslot"+(p?" filled":"")+(!p&&state.selected?" target":"");
+      if(p) b.style.setProperty("--c",p.color);
+      b.setAttribute("aria-label",p?`${p.name}, retirer`:t(z.t));
+      b.innerHTML=`<span class="dot">${p?face(p):"+"}${p&&state.captain===p.id?'<span class="cap">C</span>':""}${p?rIn(p)+rN(p):""}</span><span class="nm">${p?esc(p.name):""}</span>${p?rOut(p):""}`;
+      b.onclick=()=>{
+        const add=id=>{ if(state[z.k].filter(x=>x!==id).length>=z.max) return false; unplace(id); state[z.k].push(id); return true; };
+        if(p){ openCard(p.id); return; }
+        else if(state.selected){ if(add(state.selected)) state.selected=null; }
+        else { openPicker(null,id=>{ add(id); render(); },z.t); return; }
+        render();
+      };
+      el.appendChild(b);
+    }
+  });
+}
+
+// ---------- Création / modification d'un joueur ----------
+let ed=null;
+function openEditor(p,pos,onSaved){
+  ed={p,img:p?p.img:null,color:p?p.color:Object.values(COLORS)[0],onSaved};
+  $("edTitle").textContent=p?t("ed_edit"):t("ed_new");
+  const f0=p||{}; $("edFirst").value=f0.first||""; $("edLast").value=f0.last||""; $("edNick").value=f0.nick||"";
+  $("edDm").value=f0.dmode||(p?"custom":"full"); $("edCat").value=p?(p.cat||""):(state.catF!=="all"&&state.catF!=="none"?state.catF:""); $("edName").value=p?(f0.custom!=null?f0.custom:p.name):""; $("edCustomW").hidden=$("edDm").value!=="custom"; $("edNum").value=p&&p.num!=null?p.num:""; $("edPos").value=p?p.pos:(pos||"MF");
+  $("edDel").style.display=p?"":"none"; $("edLvl").value=p&&p.lvl?p.lvl:70; $("edLvlV").textContent=$("edLvl").value;
+  drawEd(); $("editor").showModal(); $("edName").focus();
+}
+function drawEd(){
+  const pv=$("edPrev"); pv.style.setProperty("--c",ed.color);
+  pv.innerHTML=ed.img?`<img src="${ed.img}" alt="">`:($("edNum").value||initials(curName()));
+  const sw=$("edColors"); sw.innerHTML="";
+  Object.entries(COLORS).forEach(([n,c])=>{
+    const b=document.createElement("button"); b.type="button"; b.className="sw"+(c===ed.color?" on":"");
+    b.style.setProperty("--c",c); b.setAttribute("aria-label",n); b.onclick=()=>{ ed.color=c; drawEd(); }; sw.appendChild(b);
+  });
+}
+["edFirst","edLast","edNick","edName","edNum"].forEach(id=>$(id).oninput=drawEd);
+$("edDm").onchange=()=>{ $("edCustomW").hidden=$("edDm").value!=="custom"; drawEd(); };
+$("edPhoto").onclick=()=>$("edFile").click();
+$("edNoPhoto").onclick=()=>{ ed.img=null; drawEd(); };
+$("edFile").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ const im=new Image(); im.onload=()=>{
+    const c=document.createElement("canvas"); c.width=c.height=96; const s=Math.min(im.width,im.height);
+    c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);
+    ed.img=c.toDataURL("image/jpeg",.8); e.target.value=""; drawEd(); }; im.src=r.result; };
+  r.readAsDataURL(f);
+};
+$("edCancel").onclick=()=>{ $("editor").close(); ed=null; };
+$("edDel").onclick=()=>{ if(ed.p){ removePlayer(ed.p.id); } $("editor").close(); ed=null; render(); };
+$("edSave").onclick=()=>{
+  const nm={first:$("edFirst").value.trim(),last:$("edLast").value.trim(),nick:$("edNick").value.trim(),dmode:$("edDm").value,custom:$("edName").value.trim()};
+  const name=dispName(nm); if(!name){ $("edFirst").focus(); return; }
+  const data={name,first:nm.first,last:nm.last,nick:nm.nick,dmode:nm.dmode,custom:nm.custom,num:$("edNum").value.trim(),pos:$("edPos").value,color:ed.color,img:ed.img,lvl:+$("edLvl").value,cat:$("edCat").value};
+  let p=ed.p;
+  if(p) Object.assign(p,data); else { p={id:"p"+Date.now()+Math.random().toString(36).slice(2,5),...data}; state.roster.push(p); }
+  const cb=ed.onSaved; $("editor").close(); ed=null;
+  if(cb) cb(p.id); else render();
+};
+$("newP").onclick=()=>openEditor(null,null,null);
+
+// ---------- Choix d'un joueur pour un emplacement ----------
+let pk=null;
+function openPicker(pos,onPick,title){
+  pk={pos,onPick}; $("pkQ").value=""; $("pkAll").checked=!pos;
+  { const c=$("pkCat"); c.innerHTML=""; c.add(new Option(t("cat_all"),"all")); c.add(new Option(t("cat_none"),"none")); state.cats.forEach(x=>c.add(new Option(x.name,x.id)));
+    c.value=(state.catF==="all"||state.catF==="none"||state.cats.some(x=>x.id===state.catF))?state.catF:"all"; c.hidden=!state.cats.length; }
+  $("pkTitle").textContent=pos?t("pk_t")+" ("+pos+")":t("pk_t")+" : "+t(title||"bench");
+  $("pkNew").textContent=t("newp")+(pos?" ("+pos+")":"");
+  renderPicker(); $("picker").showModal();
+}
+function renderPicker(){
+  const q=$("pkQ").value.toLowerCase(), all=$("pkAll").checked||!pk.pos, ul=$("pkList"); ul.innerHTML="";
+  const placed=new Set(Object.values(state.slots).concat(state.bench,state.reserve));
+  const pc=$("pkCat").hidden?"all":$("pkCat").value;
+  const items=sortedRoster(state.roster.filter(p=>!placed.has(p.id)&&(all||p.pos===pk.pos)&&p.name.toLowerCase().includes(q)&&(pc==="all"||(pc==="none"?!p.cat:p.cat===pc))));
+  items.forEach(p=>{
+    const li=document.createElement("li"), b=document.createElement("button");
+    b.className="p"; b.innerHTML=`<span class="av" style="--c:${p.color}">${face(p)}</span><span class="pn">${esc(p.name)}</span><span class="pos">${rt(p)}${p.pos}</span>`;
+    b.onclick=()=>{ $("picker").close(); pk.onPick(p.id); }; li.appendChild(b); ul.appendChild(li);
+  });
+  if(!items.length){ const li=document.createElement("li"); li.className="hint";
+    li.textContent=t("pk_none"); ul.appendChild(li); }
+}
+$("pkQ").oninput=renderPicker; $("pkCat").onchange=renderPicker; $("pkAll").onchange=renderPicker; $("pkClose").onclick=()=>$("picker").close();
+$("pkNew").onclick=()=>{ const {pos,onPick}=pk; $("picker").close(); openEditor(null,pos,onPick); };
+
+// ---------- Barre du haut ----------
+Object.keys(FORMATIONS).forEach(f=>$("formation").add(new Option(f,f)));
+$("formation").onchange=e=>{ state.formation=e.target.value; state.slots={}; state.pos={}; render(); };
+$("edLvl").oninput=()=>{ $("edLvlV").textContent=$("edLvl").value; };
+$("lang").onchange=e=>{ state.lang=e.target.value; render(); };
+$("rmode").onchange=e=>{ state.rmode=e.target.value; render(); };
+$("free").onchange=e=>{ state.free=e.target.checked; render(); };
+$("posReset").onclick=()=>{ state.pos={}; render(); };
+$("tname").oninput=e=>{ state.teamName=e.target.value; save(); };
+$("clear").onclick=()=>{ state.slots={}; state.bench=[]; state.reserve=[]; state.pos={}; state.selected=null; render(); };
+$("copy").onclick=async()=>{
+  const lines=FORMATIONS[state.formation].map(([pos],i)=>{ const p=byId(state.slots[i]); return `${pos} : ${p?p.name+(p.num!==""&&p.num!=null?" (#"+p.num+")":""):"—"}`; });
+  const txt=(state.teamName?state.teamName+"\n":"")+`${t("formation")} ${state.formation}\n`+lines.join("\n")
+    +"\n"+t("bench")+" : "+(state.bench.map(id=>(byId(id)||{}).name).join(", ")||"—")+"\n"+t("reserve")+" : "+(state.reserve.map(id=>(byId(id)||{}).name).join(", ")||"—")+(byId(state.captain)?"\n"+t("captain")+" : "+byId(state.captain).name:"");
+  $("out").textContent=txt; try{ await navigator.clipboard.writeText(txt); }catch(e){}
+};
+
+// ---------- Export image ----------
+function drawStars(g,n,cx,y,col){
+  g.save(); g.font="bold 14px sans-serif"; g.textAlign="left"; g.textBaseline="middle";
+  const w=g.measureText("★").width+2, x0=cx-w*5/2;
+  for(let i=0;i<5;i++){
+    const x=x0+i*w; g.fillStyle=col;
+    g.globalAlpha=.3; g.fillText("★",x,y); g.globalAlpha=1;
+    if(n>=i+1) g.fillText("★",x,y);
+    else if(n>=i+.5){ g.save(); g.beginPath(); g.rect(x,y-10,(w-2)/2,20); g.clip(); g.fillText("★",x,y); g.restore(); }
+  }
+  g.restore();
+}
+function loadImg(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }); }
+async function drawP(g,p,x,y,label,r){
+  g.save(); g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.textAlign="center"; g.textBaseline="middle";
+  if(!p){ g.fillStyle="rgba(0,0,0,.25)"; g.fill(); g.setLineDash([6,5]); g.strokeStyle="rgba(255,255,255,.8)"; g.lineWidth=3; g.stroke();
+    g.setLineDash([]); g.fillStyle="#fff"; g.font="bold "+Math.round(r*.5)+"px sans-serif"; g.fillText(label,x,y); g.restore(); return; }
+  g.fillStyle=p.color; g.fill();
+  const im=p.img?await loadImg(p.img):null;
+  if(im){ g.save(); g.clip(); g.drawImage(im,x-r,y-r,2*r,2*r); g.restore(); }
+  else { g.fillStyle="#fff"; g.font="bold "+Math.round(r*.7)+"px sans-serif"; g.fillText(lab(p),x,y); }
+  g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.strokeStyle="#fff"; g.lineWidth=3; g.stroke();
+  const lim=r>28?14:9, t=p.name.length>lim?p.name.slice(0,lim-1)+"…":p.name;
+  g.font="bold 15px sans-serif"; const w=g.measureText(t).width+16;
+  g.fillStyle="rgba(0,0,0,.65)"; g.beginPath(); (g.roundRect||g.rect).call(g,x-w/2,y+r+5,w,22,11); g.fill();
+  g.fillStyle="#fff"; g.textBaseline="middle"; g.fillText(t,x,y+r+16);
+  const L=lvl(p);
+  if(L&&state.rmode!=="off"){
+    if(state.rmode==="stars"){ drawStars(g,starVal(L),x,y+r+36,getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#f2c230"); }
+    else { g.beginPath(); g.arc(x-r*.8,y+r*.7,11,0,Math.PI*2); g.fillStyle=rcol(L); g.fill(); g.strokeStyle="#fff"; g.lineWidth=2; g.stroke();
+      g.fillStyle="#fff"; g.font="bold 11px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(String(L),x-r*.8,y+r*.7+1); }
+  }
+  if(p.img&&p.num!==""&&p.num!=null){ g.beginPath(); g.arc(x+r*.8,y+r*.7,11,0,Math.PI*2); g.fillStyle="#111"; g.fill(); g.strokeStyle="#fff"; g.lineWidth=2; g.stroke();
+    g.fillStyle="#fff"; g.font="bold 11px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(String(p.num),x+r*.8,y+r*.7+1); }
+  if(state.captain===p.id){ g.beginPath(); g.arc(x+r*.8,y-r*.8,11,0,Math.PI*2); g.fillStyle="#f2b705"; g.fill(); g.strokeStyle="#2b2100"; g.lineWidth=2; g.stroke();
+    g.fillStyle="#2b2100"; g.font="bold 13px sans-serif"; g.textBaseline="middle"; g.fillText("C",x+r*.8,y-r*.8+1); }
+  g.restore();
+}
+$("png").onclick=async()=>{
+  const cs=getComputedStyle(document.documentElement), v=k=>cs.getPropertyValue(k).trim(), sc=(state.psize||100)/100*1.1;
+  const W=600,H=1110,c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
+  const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,v("--xA")); bg.addColorStop(1,v("--xB")); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  g.textBaseline="alphabetic"; g.textAlign="left"; g.fillStyle="#fff"; g.font="bold 36px 'Arial Narrow',sans-serif";
+  g.fillText((state.teamName||t("myteam")).toUpperCase(),24,50);
+  g.fillStyle=v("--accent"); g.font="bold 18px sans-serif"; g.fillText(t("formation").toUpperCase()+" "+state.formation,24,76);
+  if(state.logo){ const im=await loadImg(logoUrl(state.logo)); if(im&&im.width){ const k=Math.min(64/im.width,64/im.height), w=im.width*k, h=im.height*k; g.drawImage(im,W-24-w,16+(64-h)/2,w,h); } }
+  const px=24,py=96,pw=552,ph=736,sx=pw/300,sy=ph/400;
+  for(let i=0;i<8;i++){ g.fillStyle=i%2?v("--p2"):v("--p1"); g.fillRect(px,py+i*ph/8,pw,ph/8); }
+  g.strokeStyle=v("--lines"); g.lineWidth=2.5;
+  const R=(x,y,w,h)=>g.strokeRect(px+x*sx,py+y*sy,w*sx,h*sy);
+  R(12,12,276,376); R(70,12,160,56); R(105,12,90,20); R(70,332,160,56); R(105,368,90,20);
+  g.beginPath(); g.moveTo(px+12*sx,py+200*sy); g.lineTo(px+288*sx,py+200*sy); g.stroke();
+  g.beginPath(); g.ellipse(px+150*sx,py+200*sy,34*sx,34*sy,0,0,Math.PI*2); g.stroke();
+  const f=FORMATIONS[state.formation];
+  for(let i=0;i<f.length;i++) { const o=state.pos[i], X=o?o[0]:f[i][1], Y=o?o[1]:f[i][2]; await drawP(g,byId(state.slots[i]),px+pw*X/100,py+ph*Y/100,f[i][0],30*sc); }
+  g.fillStyle=v("--accent"); g.font="bold 18px sans-serif"; g.textAlign="left"; g.textBaseline="alphabetic"; g.fillText(t("bench").toUpperCase(),24,872);
+  for(let i=0;i<7;i++) await drawP(g,byId(state.bench[i]),63+i*79,910,"+",Math.min(25*sc,36));
+  g.fillStyle=v("--accent"); g.font="bold 18px sans-serif"; g.textAlign="left"; g.textBaseline="alphabetic"; g.fillText(t("reserve").toUpperCase(),24,995);
+  for(let i=0;i<6;i++) await drawP(g,byId(state.reserve[i]),70+i*92,1035,"+",Math.min(25*sc,40));
+  const a=document.createElement("a"); a.download=(state.teamName||"mon-equipe").replace(/[^\w-]+/g,"-")+".png"; a.href=c.toDataURL("image/png"); a.click();
+};
+
+// ---------- Compos enregistrées ----------
+const OKC=Object.values(COLORS);
+const cleanP=p=>({id:String(p.id||"p"+Math.random().toString(36).slice(2,8)).replace(/[^\w-]/g,""),name:String(p.name||"?").slice(0,24),notes:String(p.notes||"").slice(0,300),first:String(p.first||"").slice(0,20),last:String(p.last||"").slice(0,20),nick:String(p.nick||"").slice(0,20),dmode:["nick","first","last","full","custom"].includes(p.dmode)?p.dmode:"custom",custom:String(p.custom!=null?p.custom:(p.name||"")).slice(0,24),num:String(p.num==null?"":p.num).slice(0,2),
+  pos:["GK","DF","MF","FW"].includes(p.pos)?p.pos:"MF",color:OKC.includes(p.color)?p.color:OKC[0],img:typeof p.img==="string"&&p.img.startsWith("data:image/")?p.img:null,lvl:Math.max(0,Math.min(99,Math.round(+p.lvl||0)))||null,cat:typeof p.cat==="string"?p.cat.replace(/[^\w-]/g,"").slice(0,24):""});
+const cleanT0=t=>({teamName:String(t.teamName||"").slice(0,30),formation:FORMATIONS[t.formation]?t.formation:"4-4-2",
+  slots:(t.slots&&typeof t.slots==="object")?Object.fromEntries(Object.entries(t.slots).filter(([k,v])=>/^\d+$/.test(k)&&typeof v==="string")):{},
+  bench:Array.isArray(t.bench)?t.bench.filter(x=>typeof x==="string").slice(0,7):[],reserve:Array.isArray(t.reserve)?t.reserve.filter(x=>typeof x==="string").slice(0,6):[],pos:(t.pos&&typeof t.pos==="object")?Object.fromEntries(Object.entries(t.pos).filter(([k,v])=>/^\d+$/.test(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==="number"))):{},captain:typeof t.captain==="string"?t.captain:null});
+const cleanT=t=>Object.assign(cleanT0(t),{logo:cleanLogo(t&&t.logo)});
+const snapshot=()=>cleanT(JSON.parse(JSON.stringify(state)));
+function renderSaves(){
+  const ul=$("svList"); ul.innerHTML="";
+  if(!state.saves.length){ const li=document.createElement("li"); li.className="hint"; li.textContent=t("sv_none"); ul.appendChild(li); }
+  state.saves.slice().sort((a,b)=>b.date-a.date).forEach(sv=>{
+    const li=document.createElement("li"), b=document.createElement("button"), d=document.createElement("button");
+    const d0=sv.data||{}, ps0=Object.values(d0.slots||{}).map(byId).filter(Boolean), rs0=ps0.map(lvl).filter(Boolean), avg0=rs0.length?Math.round(rs0.reduce((x,y)=>x+y,0)/rs0.length):0;
+    b.className="p"; b.title=new Date(sv.date).toLocaleDateString(state.lang||"fr");
+    b.innerHTML=`${d0.logo?`<img class="mini-logo" src="${logoUrl(d0.logo)}" alt="">`:'<span class="mini-logo ph"></span>'}<span class="pn">${esc(sv.name)}</span><span class="pos">${esc(d0.formation||"")} · ${ps0.length}${avg0?" · "+avg0:""}</span>`;
+    b.onclick=()=>{ Object.assign(state,{reserve:[],pos:{},logo:null},JSON.parse(JSON.stringify(sv.data)),{selected:null}); $("saves").close(); render(); };
+    d.className="sm"; d.textContent="✕"; d.setAttribute("aria-label","Supprimer "+sv.name);
+    d.onclick=()=>{ if(confirm(t("sv_cdel",{n:sv.name}))){ state.saves=state.saves.filter(x=>x!==sv); render(); renderSaves(); } };
+    li.append(b,d); ul.appendChild(li);
+  });
+}
+$("openSaves").onclick=()=>{ $("svName").value=state.teamName||""; $("svMsg").textContent=""; renderSaves(); $("saves").showModal(); };
+$("svClose").onclick=()=>$("saves").close();
+$("svSave").onclick=()=>{
+  const name=$("svName").value.trim(); if(!name){ $("svName").focus(); return; }
+  state.teamName=name; const data=snapshot(), ex=state.saves.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(ex){ ex.data=data; ex.date=Date.now(); $("svMsg").textContent=t("sv_upd",{n:name}); }
+  else{ state.saves.push({id:"s"+Date.now(),name,date:Date.now(),data}); $("svMsg").textContent=t("sv_add",{n:name}); }
+  render(); renderSaves();
+};
+$("svNew").onclick=()=>{ Object.assign(state,{teamName:"",slots:{},bench:[],reserve:[],pos:{},logo:null,captain:null,selected:null}); $("svName").value=""; $("svMsg").textContent=t("sv_empty"); render(); };
+$("svExport").onclick=()=>{
+  const blob=new Blob([JSON.stringify({version:1,roster:state.roster,cats:state.cats,saves:state.saves,current:snapshot()})],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="team-builder-sauvegarde.json"; a.click(); URL.revokeObjectURL(a.href);
+};
+$("svImport").onclick=()=>$("svFile").click();
+$("svFile").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(txt=>{ try{
+    const d=JSON.parse(txt); if(!Array.isArray(d.roster)) throw 0;
+    if(!confirm(t("sv_cimp"))) return;
+    state.roster=d.roster.map(cleanP); state.cats=cleanCats(d.cats); state.roster.forEach(p=>{ if(p.cat&&!state.cats.some(c=>c.id===p.cat)) p.cat=""; });
+    state.saves=(Array.isArray(d.saves)?d.saves:[]).map(x=>({id:String(x.id||"s"+Math.random()),name:String(x.name||"Compo").slice(0,30),date:+x.date||Date.now(),data:cleanT(x.data||{})}));
+    Object.assign(state,cleanT(d.current||{}),{selected:null}); render(); renderSaves(); $("svMsg").textContent=t("sv_ok");
+  }catch(err){ $("svMsg").textContent=t("sv_bad"); } e.target.value=""; });
+};
+
+// ---------- Apparence ----------
+const PRESETS=[
+ {id:"classic",name:"Pelouse",bg:"#0c1912",pitch:"#2f8a4a",accent:"#f2c230",accent2:"#e08a1e"},
+ {id:"neon",name:"Néon",bg:"#0d0b24",pitch:"#12485a",accent:"#38e8ff",accent2:"#7a5cff",glow:true},
+ {id:"light",name:"Clair",bg:"#f6f1e7",pitch:"#3fa35f",accent:"#3aa862",accent2:"#1f7a42"},
+ {id:"sang",name:"Rouge & noir",bg:"#140708",pitch:"#5a1117",accent:"#ff3b3b",accent2:"#ff8a3b"},
+ {id:"ocean",name:"Océan",bg:"#06182b",pitch:"#0d4f7a",accent:"#3ec6ff",accent2:"#1e6bff"},
+ {id:"sunset",name:"Sunset",bg:"#1e0f24",pitch:"#6a2c5a",accent:"#ff9f43",accent2:"#ff4f81"},
+ {id:"uv",name:"Ultraviolet",bg:"#140b2b",pitch:"#3b2a7a",accent:"#b388ff",accent2:"#ff4fd8",glow:true},
+ {id:"cyber",name:"Cyber",bg:"#0a0f0a",pitch:"#0b3d1e",accent:"#39ff14",accent2:"#00e5a0",glow:true},
+ {id:"or",name:"Or & noir",bg:"#0c0c0c",pitch:"#262626",accent:"#f5c542",accent2:"#c8901a"},
+ {id:"mono",name:"Minimal",bg:"#16181d",pitch:"#2b3038",accent:"#e8eaee",accent2:"#9aa3b2"},
+ {id:"candy",name:"Bonbon",bg:"#fff0f6",pitch:"#ff8fb8",accent:"#e91e8c",accent2:"#ff6bb5"},
+ {id:"menthe",name:"Menthe",bg:"#eafaf3",pitch:"#3cc9a0",accent:"#14a37f",accent2:"#0e7f63"},
+ {id:"glace",name:"Glace",bg:"#eaf4fb",pitch:"#5aa9e6",accent:"#1f7fd0",accent2:"#5b5bf0"},
+ {id:"marine",name:"Marine",bg:"#0a1a3a",pitch:"#1f5fa8",accent:"#ffd23a",accent2:"#ff9f1c"},
+ {id:"foret",name:"Forêt",bg:"#08140d",pitch:"#1f6b45",accent:"#8bd450",accent2:"#3fa34d"},
+ {id:"desert",name:"Désert",bg:"#2a1d12",pitch:"#9a6a3a",accent:"#ffb74d",accent2:"#ff7043"},
+ {id:"charbon",name:"Charbon",bg:"#111111",pitch:"#333333",accent:"#ff5722",accent2:"#ffab40"},
+ {id:"emeraude",name:"Émeraude",bg:"#071a17",pitch:"#0e7a64",accent:"#2de2b0",accent2:"#00b3a4",glow:true},
+ {id:"rubis",name:"Rubis",bg:"#1a0710",pitch:"#7a1233",accent:"#ff4d79",accent2:"#ff9a8b"},
+ {id:"minuit",name:"Minuit",bg:"#05070f",pitch:"#14213d",accent:"#fca311",accent2:"#e5e5e5"},
+ {id:"ardoise",name:"Ardoise",bg:"#1b2430",pitch:"#3d5a6c",accent:"#4dd0e1",accent2:"#90a4ae"},
+ {id:"citron",name:"Citron",bg:"#fffbe6",pitch:"#c0ca33",accent:"#afb42b",accent2:"#689f38"},
+ {id:"ciel",name:"Ciel",bg:"#e8f6ff",pitch:"#4fc3f7",accent:"#0288d1",accent2:"#26c6da"},
+ {id:"lavande",name:"Lavande",bg:"#f4f0ff",pitch:"#8e7cc3",accent:"#7e57c2",accent2:"#b388ff"},
+ {id:"abricot",name:"Abricot",bg:"#fff3e6",pitch:"#f4a261",accent:"#e76f51",accent2:"#f4a261"}
+];
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const toHex=a=>"#"+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("");
+const mix=(a,b,t)=>{ const A=hx(a),B=hx(b); return toHex(A.map((v,i)=>v*(1-t)+B[i]*t)); };
+const lum=h=>{ const [r,g,b]=hx(h); return (.299*r+.587*g+.114*b)/255; };
+const al=(h,a)=>h+Math.round(a*255).toString(16).padStart(2,"0");
+function themeVars(t){
+  const {bg,pitch,accent,accent2,glow}=t, light=lum(bg)>.6, W="#ffffff", K="#000000", ink=light?"#1c2230":"#eef2f8";
+  const v={"--accent":accent,"--eyebrow":light?mix(accent,K,.3):accent,"--btn1":mix(accent,W,.15),"--btn2":accent2,
+    "--btntxt":lum(mix(accent,accent2,.5))>.6?"#0a0a14":"#ffffff","--p1":pitch,"--p2":mix(pitch,K,.15),
+    "--lines":glow?al(mix(accent,W,.45),.8):"#ffffffcc","--lf":glow?`drop-shadow(0 0 2px ${accent})`:"none","--ink":ink,"--muted":mix(ink,bg,.42)};
+  if(light) Object.assign(v,{"--card":al(W,.85),"--line":mix(bg,K,.15),"--field":W,"--hover":mix(bg,K,.07),"--dlg":mix(bg,W,.6),"--bgA":mix(bg,W,.4),"--bgB":mix(bg,K,.08),
+    "--glow1":"#ffffffaa","--glow2":al(accent,.22),"--h1a":ink,"--dash":"#00000040","--xA":mix(pitch,K,.65),"--xB":mix(pitch,K,.82),"--shadow":"#00000033"});
+  else Object.assign(v,{"--card":al(mix(bg,W,.06),.85),"--line":mix(bg,W,.2),"--field":mix(bg,K,.35),"--hover":mix(bg,W,.12),"--dlg":mix(bg,K,.2),"--bgA":bg,"--bgB":mix(bg,K,.6),
+    "--glow1":al(accent2,.33),"--glow2":al(accent,.25),"--h1a":W,"--dash":"#ffffff55","--xA":mix(bg,K,.1),"--xB":mix(bg,K,.6),"--shadow":"#000000cc"});
+  return v;
+}
+function curVals(){
+  const l=state.look||{id:"classic"}, b=l.id==="custom"?l:(PRESETS.find(p=>p.id===l.id)||PRESETS[0]);
+  return {bg:b.bg,pitch:b.pitch,accent:b.accent,accent2:b.accent2||b.accent,glow:!!b.glow};
+}
+function applyLook(){
+  const t=curVals(), st=document.documentElement.style;
+  Object.entries(themeVars(t)).forEach(([k,x])=>st.setProperty(k,x));
+  st.colorScheme=lum(t.bg)>.6?"light":"dark";
+}
+function renderLook(){
+  const cur=(state.look||{}).id||"classic", box=$("tiles"); box.innerHTML="";
+  PRESETS.forEach(p=>{
+    const b=document.createElement("button"); b.className="tile"+(cur===p.id?" on":"");
+    b.innerHTML=`<i style="background:linear-gradient(90deg,${p.bg} 0 34%,${p.pitch} 34% 68%,${p.accent} 68% 84%,${p.accent2||p.accent} 84%)"></i><span>${p.name}</span>`;
+    b.onclick=()=>{ state.look={id:p.id}; applyLook(); save(); renderLook(); }; box.appendChild(b);
+  });
+  const t=curVals(); $("cBg").value=t.bg; $("cPitch").value=t.pitch; $("cAcc").value=t.accent; $("cAcc2").value=t.accent2; $("cGlow").checked=t.glow;
+}
+function setCustom(){
+  state.look={id:"custom",bg:$("cBg").value,pitch:$("cPitch").value,accent:$("cAcc").value,accent2:$("cAcc2").value,glow:$("cGlow").checked};
+  applyLook(); save(); $("tiles").querySelectorAll(".tile").forEach(x=>x.classList.remove("on"));
+}
+["cBg","cPitch","cAcc","cAcc2","cGlow"].forEach(id=>$(id).addEventListener("input",setCustom));
+$("openLook").onclick=()=>{ renderLook(); $("look").showModal(); };
+$("lookClose").onclick=()=>$("look").close();
+$("lookReset").onclick=()=>{ state.look={id:"classic"}; applyLook(); save(); renderLook(); };
+
+// ---------- Logo ----------
+const SHAPES=["shield","shield2","pennant","round","oval","square","hex","hex2","diamond","pentagon","octagon","star","arch"];
+const PATS=["none","stripe","hstripe","half","halfh","diag","band","chevron","quarters","checker","dots","cross"];
+const LP={shield:"M12 8H88V50C88 74 68 90 50 96C32 90 12 74 12 50Z",shield2:"M10 10Q50 22 90 10V52C90 76 70 90 50 96C30 90 10 76 10 52Z",pennant:"M12 8H88V70L50 92L12 70Z",
+ round:"M50 6A44 44 0 1 1 49.9 6Z",oval:"M50 5C78 5 92 25 92 50C92 75 78 95 50 95C22 95 8 75 8 50C8 25 22 5 50 5Z",square:"M26 8H74Q92 8 92 26V74Q92 92 74 92H26Q8 92 8 74V26Q8 8 26 8Z",
+ hex:"M50 5L91 27V73L50 95L9 73V27Z",hex2:"M27 8H73L96 50L73 92H27L4 50Z",diamond:"M50 4L96 50L50 96L4 50Z",pentagon:"M50 5L95 38L78 92H22L5 38Z",
+ octagon:"M30 6H70L94 30V70L70 94H30L6 70V30Z",star:"M50 5L62 37L96 38L69 58L79 91L50 72L21 91L31 58L4 38L38 37Z",arch:"M10 95V42A40 40 0 0 1 90 42V95Z"};
+function patSvg(p,id,c){
+  const g=x=>`<g clip-path="url(#${id})" fill="${c}">${x}</g>`;
+  switch(p){
+    case "stripe": return g('<rect x="20" width="14" height="100"/><rect x="48" width="14" height="100"/><rect x="76" width="14" height="100"/>');
+    case "hstripe": return g('<rect y="20" width="100" height="14"/><rect y="48" width="100" height="14"/><rect y="76" width="100" height="14"/>');
+    case "half": return g('<rect x="50" width="50" height="100"/>');
+    case "halfh": return g('<rect y="50" width="100" height="50"/>');
+    case "diag": return g('<polygon points="100,0 100,100 0,100"/>');
+    case "band": return g('<polygon points="0,100 0,70 70,0 100,0 100,30 30,100"/>');
+    case "chevron": return g('<path d="M0 52L50 22L100 52V78L50 48L0 78Z"/>');
+    case "quarters": return g('<rect x="50" width="50" height="50"/><rect y="50" width="50" height="50"/>');
+    case "checker": { let r=""; for(let i=0;i<4;i++) for(let j=0;j<4;j++) if((i+j)%2===0) r+=`<rect x="${i*25}" y="${j*25}" width="25" height="25"/>`; return g(r); }
+    case "dots": return g('<circle cx="25" cy="25" r="9"/><circle cx="75" cy="25" r="9"/><circle cx="50" cy="50" r="9"/><circle cx="25" cy="75" r="9"/><circle cx="75" cy="75" r="9"/>');
+    case "cross": return g('<rect x="40" width="20" height="100"/><rect y="40" width="100" height="20"/>');
+  }
+  return "";
+}
+const PAL=["#ffffff","#d9d9d9","#8c8c8c","#3a3a3a","#000000","#7b4a2d","#e53935","#ff7043","#fb8c00","#fdd835","#c0ca33","#43a047","#00897b","#26c6da","#1e88e5","#3949ab","#8e24aa","#d81b60","#ff8a80","#ffcc80","#fff59d","#a5d6a7","#80deea","#90caf9","#b39ddb","#f48fb1"];
+const cleanLogo=l=>{
+  if(!l||typeof l!=="object") return null;
+  if(l.type==="import") return (typeof l.img==="string"&&l.img.startsWith("data:image/"))?{type:"import",img:l.img}:null;
+  const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:null;
+  return {type:"crest",shape:SHAPES.includes(l.shape)?l.shape:"shield",c1:hex(l.c1)||"#38e8ff",c2:hex(l.c2)||"#7a5cff",txt:String(l.txt||"").slice(0,3),pat:PATS.includes(l.pat)?l.pat:"none"};
+};
+let lgId=0;
+function logoSvg(l){
+  const id="lg"+(lgId++), P=LP[l.shape]||LP.shield, fs=l.txt.length<=1?46:l.txt.length===2?38:30;
+  const tx=l.txt?`<text x="50" y="${50+fs*.35}" text-anchor="middle" font-size="${fs}" font-weight="800" font-family="Arial Narrow,Arial,sans-serif" fill="#fff" stroke="#000" stroke-opacity=".55" stroke-width="3" paint-order="stroke">${esc(l.txt)}</text>`:"";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100"><defs><clipPath id="${id}"><path d="${P}"/></clipPath></defs><path d="${P}" fill="${l.c1}"/>${patSvg(l.pat,id,l.c2)}<path d="${P}" fill="none" stroke="${l.c2}" stroke-width="5"/>${tx}</svg>`;
+}
+const logoUrl=l=>l.type==="import"?l.img:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(logoSvg(l));
+function updLogoBtn(){ const b=$("logoBtn"); b.title=t("logo"); b.innerHTML=state.logo?`<img src="${logoUrl(state.logo)}" alt="">`:"+"; }
+const lgCur=()=>state.logo&&state.logo.type==="crest"?state.logo:{type:"crest",shape:"shield",c1:"#38e8ff",c2:"#7a5cff",txt:"",pat:"none"};
+function lgSet(p){ state.logo=Object.assign({},lgCur(),p,{type:"crest"}); save(); updLogoBtn(); renderLogo(); }
+function swatches(el,cur,key){
+  el.innerHTML="";
+  PAL.forEach(c=>{ const b=document.createElement("button"); b.type="button"; b.className="sw"+(c.toLowerCase()===String(cur).toLowerCase()?" on":"");
+    b.style.setProperty("--c",c); b.setAttribute("aria-label",c); b.onclick=()=>lgSet({[key]:c}); el.appendChild(b); });
+}
+function renderLogo(){
+  const l=state.logo, c=lgCur(), set=(el,v)=>{ if(document.activeElement!==el) el.value=v; };
+  $("lgPrev").innerHTML=l?`<img src="${logoUrl(l)}" alt="" style="width:100%;height:100%;object-fit:contain">`:"";
+  set($("lgTxt"),c.txt); set($("lgC1"),c.c1); set($("lgC2"),c.c2);
+  const tiles=(box,list,key)=>{ box.innerHTML=""; list.forEach(v=>{
+    const b=document.createElement("button"); b.type="button"; b.className="tile sq"+(l&&l.type==="crest"&&l[key]===v?" on":""); b.setAttribute("aria-label",v);
+    b.innerHTML=`<img src="${logoUrl(Object.assign({},c,{txt:"",[key]:v}))}" alt="">`; b.onclick=()=>lgSet({[key]:v}); box.appendChild(b); }); };
+  tiles($("lgShapes"),SHAPES,"shape"); tiles($("lgPats"),PATS,"pat");
+  const adv=state.lgMode==="adv";
+  $("lgSimple").hidden=adv; $("lgAdv").hidden=!adv; $("lgModeS").classList.toggle("on",!adv); $("lgModeA").classList.toggle("on",adv);
+  if(!adv){ swatches($("lgSw1"),c.c1,"c1"); swatches($("lgSw2"),c.c2,"c2"); }
+}
+$("lgModeS").onclick=()=>{ state.lgMode="simple"; save(); renderLogo(); };
+$("lgModeA").onclick=()=>{ state.lgMode="adv"; save(); renderLogo(); };
+$("logoBtn").onclick=()=>{ renderLogo(); $("logoDlg").showModal(); };
+$("lgClose").onclick=()=>$("logoDlg").close();
+$("lgTxt").oninput=e=>lgSet({txt:e.target.value.toUpperCase().slice(0,3)});
+$("lgC1").oninput=e=>lgSet({c1:e.target.value});
+$("lgC2").oninput=e=>lgSet({c2:e.target.value});
+$("lgRemove").onclick=()=>{ state.logo=null; save(); updLogoBtn(); renderLogo(); };
+$("lgImport").onclick=()=>$("lgFile").click();
+$("lgFile").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ const im=new Image(); im.onload=()=>{
+    const k=Math.min(1,160/Math.max(im.width,im.height)||1), c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(im.width*k)); c.height=Math.max(1,Math.round(im.height*k));
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    state.logo={type:"import",img:c.toDataURL("image/png")}; save(); updLogoBtn(); renderLogo(); }; im.src=r.result; };
+  r.readAsDataURL(f); e.target.value="";
+};
+function applyPsize(){ const p=state.psize||100; document.documentElement.style.setProperty("--ps",p/100*1.1); $("psize").value=p; $("psV").textContent=p+"%"; $("psReset").title=t("reset"); }
+$("psize").oninput=e=>{ state.psize=+e.target.value; applyPsize(); save(); };
+
+const stepIt=(id,d,mn,mx)=>{ const e=$(id); e.value=Math.max(mn,Math.min(mx,+e.value+d)); e.dispatchEvent(new Event("input")); };
+$("psM").onclick=()=>stepIt("psize",-5,50,150); $("psP").onclick=()=>stepIt("psize",5,60,150);
+$("psReset").onclick=()=>{ $("psize").value=100; $("psize").dispatchEvent(new Event("input")); };
+$("lvM").onclick=()=>stepIt("edLvl",-1,1,99); $("lvP").onclick=()=>stepIt("edLvl",1,1,99);
+
+// ---------- Tri & catégories ----------
+const cleanCats=a=>Array.isArray(a)?a.map(c=>({id:String((c&&c.id)||"").replace(/[^\w-]/g,"").slice(0,24),name:String((c&&c.name)||"").slice(0,24)})).filter(c=>c.id&&c.name):[];
+const catName=id=>(state.cats.find(c=>c.id===id)||{}).name||"";
+const cmpName=(a,b)=>a.name.localeCompare(b.name,state.lang||"fr",{sensitivity:"base"});
+function sortedRoster(list){
+  const num=p=>p.num!==""&&p.num!=null&&!isNaN(+p.num)?+p.num:1e9, POS={GK:0,DF:1,MF:2,FW:3}, mode=state.sortBy||"added", d=state.sortDir||1;
+  const f={name:cmpName,num:(a,b)=>num(a)-num(b)||cmpName(a,b),ovr:(a,b)=>(lvl(b)||0)-(lvl(a)||0)||cmpName(a,b),pos:(a,b)=>POS[a.pos]-POS[b.pos]||cmpName(a,b),
+    cat:(a,b)=>{ const x=catName(a.cat), y=catName(b.cat); if(!x!==!y) return x?-1:1; return x.localeCompare(y)||cmpName(a,b); }}[mode];
+  const arr=list.slice();
+  if(!f) return d<0?arr.reverse():arr;
+  return arr.sort((a,b)=>d*f(a,b));
+}
+function fillCats(){
+  const f=$("catF"), e=$("edCat"), cats=state.cats;
+  if(state.catF!=="all"&&state.catF!=="none"&&!cats.some(c=>c.id===state.catF)) state.catF="all";
+  f.innerHTML=""; f.add(new Option(t("cat_all"),"all")); f.add(new Option(t("cat_none"),"none")); cats.forEach(c=>f.add(new Option(c.name,c.id))); f.value=state.catF;
+  const ev=e.value; e.innerHTML=""; e.add(new Option(t("cat_none"),"")); cats.forEach(c=>e.add(new Option(c.name,c.id))); e.value=ev;
+}
+function renderCats(){
+  const ul=$("catList"); ul.innerHTML="";
+  if(!state.cats.length){ const li=document.createElement("li"); li.className="hint"; li.textContent=t("cat_empty"); ul.appendChild(li); }
+  state.cats.forEach(c=>{
+    const li=document.createElement("li"), i=document.createElement("input"), d=document.createElement("button");
+    i.value=c.name; i.maxLength=24; i.style.flex="1";
+    i.onchange=()=>{ const v=i.value.trim(); if(v) c.name=v; else i.value=c.name; render(); };
+    d.className="sm"; d.textContent="✕";
+    d.onclick=()=>{ if(!confirm(t("cat_cdel",{n:c.name}))) return; state.cats=state.cats.filter(x=>x!==c); state.roster.forEach(p=>{ if(p.cat===c.id) p.cat=""; }); render(); renderCats(); };
+    li.append(i,d); ul.appendChild(li);
+  });
+}
+const addCat=()=>{ const v=$("catNew").value.trim(); if(!v) return;
+  state.cats.push({id:"k"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:v.slice(0,24)}); $("catNew").value=""; render(); renderCats(); };
+$("catMgr").onclick=()=>{ renderCats(); $("catDlg").showModal(); };
+$("catClose").onclick=()=>$("catDlg").close();
+$("catAdd").onclick=addCat; $("catNew").onkeydown=e=>{ if(e.key==="Enter") addCat(); };
+$("sortBy").onchange=e=>{ state.sortBy=e.target.value; render(); };
+$("sortDir").onclick=()=>{ state.sortDir=(state.sortDir||1)>0?-1:1; render(); };
+$("catF").onchange=e=>{ state.catF=e.target.value; render(); };
+
+// ---------- Fiche joueur ----------
+let fcId=null;
+const isPlaced=id=>Object.values(state.slots).includes(id)||state.bench.includes(id)||state.reserve.includes(id);
+function statusOf(id){ return Object.values(state.slots).includes(id)?t("fc_starter"):state.bench.includes(id)?t("bench"):state.reserve.includes(id)?t("reserve"):t("fc_unplaced"); }
+function openCard(id){ fcId=id; renderCard(); $("card").showModal(); }
+function renderCard(){
+  const p=byId(fcId); if(!p){ $("card").close(); return; }
+  const l=lvl(p), full=((p.first||"")+" "+(p.last||"")).trim(), hsl=l?`hsl(${Math.round(l*1.2)},75%,55%)`:"";
+  $("fcAv").style.setProperty("--c",p.color); $("fcAv").innerHTML=p.img?`<img src="${p.img}" alt="">`:esc(lab(p));
+  $("fcName").textContent=p.name;
+  $("fcSub").textContent=[full&&full!==p.name?full:"",p.nick&&p.nick!==p.name?"“"+p.nick+"”":""].filter(Boolean).join(" · ");
+  $("fcOvr").innerHTML=l?`<b style="color:${hsl}">${l}</b><small>OVR</small>`:"<b>—</b><small>OVR</small>";
+  $("fcRate").innerHTML=l?`<div><span class="lbl2">${esc(t("fc_level"))}</span><div class="gauge"><i style="width:${l}%;background:${hsl}"></i></div></div><div class="stars lg">${starsHtml(starVal(l))}</div>`:"";
+  const used=state.saves.filter(sv=>{ const d=sv.data||{}; return Object.values(d.slots||{}).includes(p.id)||(d.bench||[]).includes(p.id)||(d.reserve||[]).includes(p.id); }).length;
+  const POSL={GK:"p_gk",DF:"p_df",MF:"p_mf",FW:"p_fw"};
+  const rows=[[t("first"),p.first],[t("last"),p.last],[t("nick"),p.nick],[t("num"),p.num],[t("pos"),t(POSL[p.pos]||"pos")],[t("ed_cat"),catName(p.cat)||t("cat_none")],[t("fc_status"),statusOf(p.id)],["",t("fc_used",{n:used})]];
+  const g=$("fcGrid"); g.innerHTML="";
+  rows.forEach(([k,v])=>{
+    const d=document.createElement("div"), b=document.createElement("dd"); b.textContent=(v===""||v==null)?"—":v;
+    if(k){ const a=document.createElement("dt"); a.textContent=k; d.appendChild(a); } else d.style.gridColumn="1/-1";
+    d.appendChild(b); g.appendChild(d);
+  });
+  $("fcNotes").value=p.notes||"";
+  $("fcCap").classList.toggle("on",state.captain===p.id);
+  const pl=isPlaced(p.id); $("fcRemove").hidden=!pl; $("fcClose").classList.toggle("full",!pl);
+}
+$("fcNotes").oninput=()=>{ const p=byId(fcId); if(p){ p.notes=$("fcNotes").value.slice(0,300); save(); } };
+$("fcClose").onclick=()=>$("card").close();
+$("fcEdit").onclick=()=>{ const p=byId(fcId); $("card").close(); if(p) openEditor(p,null,null); };
+$("fcCap").onclick=()=>{ state.captain=state.captain===fcId?null:fcId; render(); renderCard(); };
+$("fcPlace").onclick=()=>{ state.selected=fcId; $("card").close(); render(); };
+$("fcRemove").onclick=()=>{ unplace(fcId); render(); renderCard(); };
+
+load(); render();
+</script>
+</body>
+</html>
